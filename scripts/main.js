@@ -1,29 +1,45 @@
-﻿let MAIN_JSON = {};
-let ITEMS = {};
-let ITEMS_MODS = {};
-let FORTUNES = {};
-let SKILLS = {};
-let CHARACTER_ATTRIBUTES = {};
+﻿// Entry point: load bundled databases, wire the toolbar, render panels.
+"use strict";
 
-const ITEMS_URL = "https://docs.google.com/spreadsheets/d/1CErW_EABpmmNKaHyZxHPyqMMZXti15oZa-7-D1xsONI/export?format=csv&gid=0";
-const ITEMS_MODS_URL = "https://docs.google.com/spreadsheets/d/1CErW_EABpmmNKaHyZxHPyqMMZXti15oZa-7-D1xsONI/export?format=csv&gid=1725848613";
-const FORTUNES_URL = "https://docs.google.com/spreadsheets/d/1CErW_EABpmmNKaHyZxHPyqMMZXti15oZa-7-D1xsONI/export?format=csv&gid=1603674810";
-const SKILLS_URL = "https://docs.google.com/spreadsheets/d/1CErW_EABpmmNKaHyZxHPyqMMZXti15oZa-7-D1xsONI/export?format=csv&gid=1745227324";
-const CHARACTER_ATTRIBUTES_URL = "https://docs.google.com/spreadsheets/d/1CErW_EABpmmNKaHyZxHPyqMMZXti15oZa-7-D1xsONI/export?format=csv&gid=989097073";
-
-getSpreadsSheetsData(ITEMS_URL).then(data => ITEMS = data);
-getSpreadsSheetsData(ITEMS_MODS_URL).then(data => ITEMS_MODS = data);
-getSpreadsSheetsData(FORTUNES_URL).then(data => FORTUNES = data);
-getSpreadsSheetsData(SKILLS_URL).then(data => SKILLS = data);
-getSpreadsSheetsData(CHARACTER_ATTRIBUTES_URL).then(data => CHARACTER_ATTRIBUTES = data);
-
-
-
-function loadAllData() {
-    loadGeneralInfo();
+function renderAll() {
+    loadCharacterInfo();
     loadAttributes();
-    loadInventory();
-    loadEquipped();
-
-    loadAddItemAccordion();
+    renderInventory();
+    renderEquipment();
+    renderFortunes();
 }
+
+async function boot() {
+    initAttributesPanel();
+    initInventoryToolbar();
+
+    const statusEl = document.getElementById("db-status");
+    statusEl.textContent = "Loading databases…";
+    try {
+        await loadDatabases();
+        statusEl.textContent = `Databases: ${DB.ITEMS.length} items · ${DB.ITEMS_MODS.length} mods · ${DB.FORTUNES.length} fortunes`;
+        if (pendingFile) {
+            const f = pendingFile;
+            pendingFile = null;
+            handleFile(f);
+        }
+    } catch (err) {
+        console.error(err);
+        statusEl.textContent = "Databases failed to load — refresh the page.";
+        showToast("Error", "Failed to load content/data/*.json. Open the site through a local server or GitHub Pages, not by double-clicking index.html.");
+    }
+}
+
+// Test/automation hooks.
+window.__SRSE = {
+    state: SAVE_STATE,
+    db: DB,
+    openSaveText,
+    serialize: () => (SAVE_STATE.json ? JSON.stringify(SAVE_STATE.json) : null),
+    addInventoryItem,
+    equipEntry,
+    unequipEntry,
+    renderAll,
+};
+
+boot();

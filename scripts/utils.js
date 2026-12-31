@@ -1,4 +1,6 @@
-﻿const numberFields = document.querySelectorAll('input[type=number]');
+﻿"use strict";
+
+const numberFields = document.querySelectorAll('input[type=number]');
 numberFields.forEach(el =>
     el.addEventListener('input', () => {
         if (!el.value) {
@@ -25,39 +27,33 @@ numberFields.forEach(el => el.addEventListener('change', () => {
     if (!min) {
         return;
     }
-    
+
     el.value = min;
 }));
 
-
-async function getSpreadsSheetsData(url) {
-    const csv = await (await fetch(url)).text();
-
-    const [headerLine, ...lines] = csv.trim().split('\n');
-    const headers = headerLine.split(',');
-
-    return lines.map(l => {
-        const cols = l.split(',');
-        return Object.fromEntries(headers.map((h, i) => [h.trim(), cols[i]]));
-    });
+function escapeHtml(s) {
+    return String(s ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
 }
 
-
-
-function syncInventoryHeight() {
-    const equipped  = document.querySelector('#equipped-frame');
-    const inventory = document.querySelector('#inventory-frame');
-    if (!equipped || !inventory) return;
-
-    inventory.style.minHeight = '0';
-    const h = equipped.offsetHeight;
-    inventory.style.minHeight = h + 'px';
+// Game DB descriptions use mini-markup: <br/>, <i>, <color=#...>.
+// Escape everything, then selectively re-allow line breaks and italics.
+function gameTextToHtml(s) {
+    let html = escapeHtml(s)
+        .replaceAll("&lt;br/&gt;", "<br>")
+        .replaceAll("&lt;br&gt;", "<br>")
+        .replaceAll("&lt;i&gt;", "<i>")
+        .replaceAll("&lt;/i&gt;", "</i>");
+    html = html.replace(/&lt;\/?[a-zA-Z][^&]*?&gt;/g, "");
+    return html;
 }
 
-
-window.addEventListener('load', syncInventoryHeight);
-window.addEventListener('resize', syncInventoryHeight);
-
-const accordion = document.getElementById('accordionEquipped');
-accordion?.addEventListener('shown.bs.collapse', syncInventoryHeight);
-accordion?.addEventListener('hidden.bs.collapse', syncInventoryHeight);
+function parseGameTimeString(s) {
+    if (!s) return 0;
+    const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4}) (\d{1,2}):(\d{2}):(\d{2})$/.exec(String(s).trim());
+    if (!m) return 0;
+    return new Date(+m[3], +m[1] - 1, +m[2], +m[4], +m[5], +m[6]).getTime();
+}

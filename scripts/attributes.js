@@ -1,37 +1,79 @@
-﻿const MIGHT_GUID = "8e292abd-54a8-4696-b653-1b11ec6f757a";
-const DEXTERITY_GUID = "a62aab5a-db9f-45be-a243-2ab12a7c80db";
-const VITALITY_GUID = "8df0518e-40fa-4e46-836a-a19b95968a18";
-const INTELLIGENCE_GUID = "aeba5152-14a9-42ca-b90b-26eafd7a4a04";
-const REFLEX_GUID = "d19f1e26-3c80-4b4c-a9bf-214246d62ee1";
+﻿// Attributes panel: level, gold, Might/Dexterity/Vitality/Intelligence/Reflex.
+// Edits are written into the save immediately.
+"use strict";
 
-const mightInputEl = document.querySelector('#might');
-const dexterityInputEl = document.querySelector('#dexterity');
-const vitalityInputEl = document.querySelector('#vitality');
-const intelligenceInputEl = document.querySelector('#intelligence');
-const reflexInputEl = document.querySelector('#reflex');
+const ATTRIBUTE_FIELDS = [
+    { key: "might",        guid: MIGHT_GUID,        min: 0,   max: 999 },
+    { key: "dexterity",    guid: DEXTERITY_GUID,    min: 0,   max: 999 },
+    { key: "vitality",     guid: VITALITY_GUID,     min: 0,   max: 999 },
+    { key: "intelligence", guid: INTELLIGENCE_GUID, min: 0,   max: 999 },
+    { key: "reflex",       guid: REFLEX_GUID,       min: 0,   max: 999 },
+];
 
-const decreaseButtons = document.querySelectorAll('.decrease-btn');
-decreaseButtons.forEach(btn => btn.addEventListener('click', (e) => {
-    const input = e.target.parentElement.querySelector('input');
-    
-    if (Number(input.value) > input.min) {
-        input.value = (Number(input.value) - 1).toString();
+function attrInputEl(id) {
+    return document.querySelector(`#attributes-panel input#${id}`);
+}
+
+function bindNumberInput(el, get, set, min, max) {
+    if (min === undefined) min = el.min !== "" ? Number(el.min) : 0;
+    if (max === undefined) max = el.max !== "" ? Number(el.max) : 9999;
+    el.addEventListener("change", () => {
+        const raw = Number(el.value);
+        if (!Number.isFinite(raw)) { el.value = get(); return; }
+        const v = Math.min(max, Math.max(min, Math.round(raw)));
+        el.value = v;
+        set(v);
+        markDirty();
+    });
+}
+
+function initAttributesPanel() {
+    const levelEl = attrInputEl("level");
+    bindNumberInput(levelEl,
+        () => SAVE_STATE.json?.ExperienceLevel ?? 1,
+        v => { SAVE_STATE.json.ExperienceLevel = v; });
+
+    const goldEl = attrInputEl("gold");
+    bindNumberInput(goldEl,
+        () => SAVE_STATE.json?.AttributesAndSkills?.[GOLD_GUID] ?? 0,
+        v => { SAVE_STATE.json.AttributesAndSkills[GOLD_GUID] = v; });
+
+    for (const f of ATTRIBUTE_FIELDS) {
+        const el = attrInputEl(f.key);
+        bindNumberInput(el,
+            () => SAVE_STATE.json?.AttributesAndSkills?.[f.guid] ?? f.min,
+            v => { SAVE_STATE.json.AttributesAndSkills[f.guid] = v; },
+            f.min, f.max);
+
+        const group = el.closest(".stepper");
+        group.querySelector(".dec-btn").addEventListener("click", () => {
+            el.value = Math.max(f.min, Number(el.value || 0) - 1);
+            el.dispatchEvent(new Event("change"));
+        });
+        group.querySelector(".inc-btn").addEventListener("click", () => {
+            el.value = Math.min(f.max, Number(el.value || 0) + 1);
+            el.dispatchEvent(new Event("change"));
+        });
     }
-}));
 
-const increaseButtons = document.querySelectorAll('.increase-btn');
-increaseButtons.forEach(btn => btn.addEventListener('click', (e) => {
-    const input = e.target.parentElement.querySelector('input');
-    
-    if (Number(input.value) < input.max) {
-        input.value = (Number(input.value) + 1).toString();
-    }
-}));
+    // generic steppers (stacks / item level) get +/- behaviour via delegation
+    document.body.addEventListener("click", e => {
+        const btn = e.target.closest(".stepper .dec-btn, .stepper .inc-btn");
+        if (!btn || btn.closest("#attributes-panel")) return;
+        const input = btn.parentElement.querySelector("input");
+        const min = input.min !== "" ? Number(input.min) : 0;
+        const max = input.max !== "" ? Number(input.max) : 9999;
+        const step = btn.classList.contains("inc-btn") ? 1 : -1;
+        input.value = Math.min(max, Math.max(min, Number(input.value || 0) + step));
+        input.dispatchEvent(new Event("change"));
+    });
+}
 
 function loadAttributes() {
-    mightInputEl.value = MAIN_JSON.AttributesAndSkills[MIGHT_GUID];
-    dexterityInputEl.value = MAIN_JSON.AttributesAndSkills[DEXTERITY_GUID];
-    vitalityInputEl.value = MAIN_JSON.AttributesAndSkills[VITALITY_GUID];
-    intelligenceInputEl.value = MAIN_JSON.AttributesAndSkills[INTELLIGENCE_GUID];
-    reflexInputEl.value = MAIN_JSON.AttributesAndSkills[REFLEX_GUID];
+    const attrs = SAVE_STATE.json.AttributesAndSkills ?? {};
+    attrInputEl("level").value = Math.round(Number(SAVE_STATE.json.ExperienceLevel) || 1);
+    attrInputEl("gold").value = Math.floor(Number(attrs[GOLD_GUID]) || 0);
+    for (const f of ATTRIBUTE_FIELDS) {
+        attrInputEl(f.key).value = Math.round(Number(attrs[f.guid]) || f.min);
+    }
 }

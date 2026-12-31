@@ -1,199 +1,190 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Stolen Realm Save Editor</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"
-          integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" crossorigin="anonymous">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles/main.css">
 </head>
 <body>
 
-<div class="center-container position-relative min-vh-100" id="dropzone-container">
-    <div class="position-absolute top-50 start-50 translate-middle">
+<!-- ========== Start screen ========== -->
+<div id="start-screen" class="center-screen">
+    <div class="frame-panel start-panel">
+        <span class="frame-label">Stolen Realm Save Editor</span>
         <div id="dropzone">
-            <strong class="fs-3">Drop your save file here or click to browse</strong>
-            <br/><br/>
-            <small>Usually saves are located at<br/>
-                <i class="font-monospace">C:\Users\%user_name%\AppData\LocalLow\Burst2Flame Entertainment\Stolen Realm\Character*.json</i>
-            </small>
-        </div>
-        <input id="fileInput" type="file" hidden />
-    </div>
-</div>
-
-<div class="container" id="main-container" hidden>
-    <div class="general-character-info row justify-content-center">
-        <div class="col-4">
-            <label for="character-name" class="form-label">Character Name</label>
-            <input class="form-control" id="character-name" type="text" placeholder="Your Character Name" />
-        </div>
-    </div>
-    <div class="row align-items-start align-items-stretch">
-        <div class="col">
-            <div class="frame-container attributes-container">
-              <span class="frame-container-label">
-                Attributes
-              </span>
-              <div class="container d-flex flex-column gap-3">
-                  <div class="row">
-                      <div class="col"><label for="might" class="form-label fs-6">Might</label></div>
-                      <div class="col-auto">
-                          <div class="input-group input-group-sm">
-                              <button type="button" class="btn btn-secondary decrease-btn">-</button>
-                              <input id="might" class="form-control text-center" type="number" style="max-width:3rem" min="8" max="999" />
-                              <button type="button" class="btn btn-secondary increase-btn">+</button>
-                          </div>
-                      </div>
-                  </div>
-                  <div class="row">
-                      <div class="col"><label for="dexterity" class="form-label fs-6">Dexterity</label></div>
-                      <div class="col-auto">
-                          <div class="input-group input-group-sm">
-                              <button type="button" class="btn btn-secondary decrease-btn">-</button>
-                              <input id="dexterity" class="form-control text-center" type="number" style="max-width:3rem" min="8" max="999" />
-                              <button type="button" class="btn btn-secondary increase-btn">+</button>
-                          </div>
-                      </div>
-                  </div>
-                  <div class="row">
-                      <div class="col"><label for="vitality" class="form-label fs-6">Vitality</label></div>
-                      <div class="col-auto">
-                          <div class="input-group input-group-sm">
-                              <button type="button" class="btn btn-secondary decrease-btn">-</button>
-                              <input id="vitality" class="form-control text-center" type="number" style="max-width:3rem" min="8" max="999" />
-                              <button type="button" class="btn btn-secondary increase-btn">+</button>
-                          </div>
-                      </div>
-                  </div>
-                  <div class="row">
-                      <div class="col"><label for="intelligence" class="form-label fs-6">Intelligence</label></div>
-                      <div class="col-auto">
-                          <div class="input-group input-group-sm">
-                              <button type="button" class="btn btn-secondary decrease-btn">-</button>
-                              <input id="intelligence" class="form-control text-center" type="number" style="max-width:3rem" min="8" max="999" />
-                              <button type="button" class="btn btn-secondary increase-btn">+</button>
-                          </div>
-                      </div>
-                  </div>
-                  <div class="row">
-                      <div class="col"><label for="reflex" class="form-label fs-6">Reflex</label></div>
-                      <div class="col-auto">
-                          <div class="input-group input-group-sm">
-                              <button type="button" class="btn btn-secondary decrease-btn">-</button>
-                              <input id="reflex" class="form-control text-center" type="number" style="max-width:3rem" min="8" max="999" />
-                              <button type="button" class="btn btn-secondary increase-btn">+</button>
-                          </div>
-                      </div>
-                  </div>
-              </div>
+            <div class="drop-title">Drop your save file here<br>or click to choose</div>
+            <div class="drop-hint">
+                Character files are located here:<br>
+                <span class="mono">C:\Users\&lt;user&gt;\AppData\LocalLow\Burst2Flame Entertainment\Stolen Realm\Character0.json … Character5.json</span>
             </div>
-        </div>
-        <div class="col">
-            <div id="equipped-frame" class="frame-container">
-              <span class="frame-container-label">
-                Equipped
-              </span>
-              <div class="accordion accordion-separated" id="accordionEquipped">
-
-              </div>
+            <div class="drop-capabilities">
+                Editable: name · level · gold · attributes · inventory (add / remove / stacks / level / mods) · equipment · fortunes.
+                All other save fields (quests, skills, appearance) are kept unchanged.
             </div>
+            <div id="db-status" class="db-status"></div>
         </div>
-        <div class="col">
-            <div id="inventory-frame" class="frame-container d-flex flex-column">
-              <span class="frame-container-label">
-                Inventory
-              </span>
-              <div class="inventory-scroll overflow-auto mt-2 d-flex flex-column gap-2" style="height: 75vh;">
-                  <button type="button" class="add-btn w-100"
-                          data-bs-toggle="offcanvas" data-bs-target="#addItemCanvas">
-                      Add item
-                  </button>
-                  <div class="accordion accordion-separated" id="accordionInventory">
-                      <div class="accordion-item" id="empty-item" hidden>
-                          <div class="accordion-header">
-                              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
-                                      data-bs-target="#collapseEmpty" aria-expanded="false" aria-controls="collapseEmpty">
-                                  <img src="" alt="" class="me-2" width="50" height="50">
-                                  <span class="item-title">Empty Accordion Item</span>
-                                  <span class="select-item-btn" hidden></span>
-                              </button>
-                          </div>
-                          <div id="collapseEmpty" class="accordion-collapse collapse" data-bs-parent="#accordionInventory">
-                              <div class="accordion-body">
-                                  <div style="color: #878787">
-                                      <i>Legendary</i>
-                                  </div>
-                                  <br/>
-                                  <div class="fs-2">82-111</div>
-                                  <div>Physical Damage</div>
-                                  <br/>
-                                  <div style="color: #5166ff">+3% Physical Damage</div>
-                                  <br/>
-                                  <div style="color: #c9b295">+1 Movement (Melee Bonus)</div>
-                                  <br/>
-                                  <div style="color: #35ffff">
-                                      <i>Masher</i><br/>
-                                      Physical damage increased by 3%
-                                  </div>
-                                  <br/>
-                                  <div style="color: #c9b295">
-                                      <i>Special</i><br/>
-                                      Striking with this weapon applies 1 stack of Bleeding
-                                  </div>
-                                  <br/>
-                                  <div style="color: #c8c8c8"><i>Item Level 30</i></div>
-                              </div>
-                          </div>
-                      </div>
-                  </div>
-              </div>
+    </div>
+</div>
+
+<input id="file-input" type="file" accept=".json,application/json" hidden>
+
+<!-- ========== Editor ========== -->
+<div id="editor" hidden>
+    <header id="topbar">
+        <input id="character-name" class="name-input" type="text" placeholder="Character name" aria-label="Character name">
+        <span id="file-name" class="file-name"></span>
+        <div class="topbar-actions">
+            <button id="download-btn" class="game-btn primary">Download save</button>
+            <button id="new-file-btn" class="game-btn">Close file</button>
+        </div>
+    </header>
+
+    <div class="editor-grid">
+        <section class="frame-panel" id="attributes-panel">
+            <span class="frame-label">Attributes</span>
+            <div class="attr-row big">
+                <label for="level">Level</label>
+                <span class="stepper">
+                    <button type="button" class="dec-btn">−</button>
+                    <input id="level" type="number" min="1" max="100" step="1">
+                    <button type="button" class="inc-btn">+</button>
+                </span>
             </div>
-        </div>
+            <div class="attr-row big gold-row">
+                <img class="attr-ic" src="content/gold.png" alt="" draggable="false"><label for="gold">Gold</label>
+                <span class="stepper">
+                    <button type="button" class="dec-btn">−</button>
+                    <input id="gold" type="number" min="0" max="999999999" step="1">
+                    <button type="button" class="inc-btn">+</button>
+                </span>
+            </div>
+            <div class="attr-sep"></div>
+            <div class="attr-row">
+                <img class="attr-ic" src="content/attr_might.png" alt="" draggable="false"><label for="might">Might</label>
+                <span class="stepper">
+                    <button type="button" class="dec-btn">−</button>
+                    <input id="might" type="number" min="0" max="999" step="1">
+                    <button type="button" class="inc-btn">+</button>
+                </span>
+            </div>
+            <div class="attr-row">
+                <img class="attr-ic" src="content/attr_dexterity.png" alt="" draggable="false"><label for="dexterity">Dexterity</label>
+                <span class="stepper">
+                    <button type="button" class="dec-btn">−</button>
+                    <input id="dexterity" type="number" min="0" max="999" step="1">
+                    <button type="button" class="inc-btn">+</button>
+                </span>
+            </div>
+            <div class="attr-row">
+                <img class="attr-ic" src="content/attr_vitality.png" alt="" draggable="false"><label for="vitality">Vitality</label>
+                <span class="stepper">
+                    <button type="button" class="dec-btn">−</button>
+                    <input id="vitality" type="number" min="0" max="999" step="1">
+                    <button type="button" class="inc-btn">+</button>
+                </span>
+            </div>
+            <div class="attr-row">
+                <img class="attr-ic" src="content/attr_intelligence.png" alt="" draggable="false"><label for="intelligence">Intelligence</label>
+                <span class="stepper">
+                    <button type="button" class="dec-btn">−</button>
+                    <input id="intelligence" type="number" min="0" max="999" step="1">
+                    <button type="button" class="inc-btn">+</button>
+                </span>
+            </div>
+            <div class="attr-row">
+                <img class="attr-ic" src="content/attr_reflex.png" alt="" draggable="false"><label for="reflex">Reflex</label>
+                <span class="stepper">
+                    <button type="button" class="dec-btn">−</button>
+                    <input id="reflex" type="number" min="0" max="999" step="1">
+                    <button type="button" class="inc-btn">+</button>
+                </span>
+            </div>
+            <div class="attr-note">Health/Mana/Armor are derived values — the game recalculates them on its own.</div>
+        </section>
+
+        <section class="frame-panel" id="equipped-panel">
+            <span class="frame-label">Equipped</span>
+            <div id="equipped-list" class="scroll-area"></div>
+        </section>
+
+        <section class="frame-panel" id="fortunes-panel">
+            <span class="frame-label">Fortunes</span>
+            <div id="fortunes-equipped" class="fortune-slots"></div>
+            <div id="fortunes-pool" class="fortune-pool" title="Drag a fortune onto a slot to equip it"></div>
+            <button id="manage-fortunes-btn" class="game-btn full-width" type="button">Manage all fortunes</button>
+        </section>
+
+        <section class="frame-panel" id="inventory-panel">
+            <span class="frame-label">Inventory</span>
+            <div class="inv-toolbar">
+                <div id="type-filters"></div>
+                <div class="inv-tools">
+                    <input id="inv-search" class="search-input" type="search" placeholder="Search…">
+                    <select id="inv-sort" class="sort-select">
+                        <option value="recent">Recent</option>
+                        <option value="rarity">Rarity</option>
+                        <option value="level">Level</option>
+                        <option value="name">Name</option>
+                    </select>
+                    <button id="add-item-btn" class="game-btn primary">+ Item</button>
+                    <span id="inv-count" class="inv-count"></span>
+                </div>
+            </div>
+            <div class="scroll-area">
+                <div id="inventory-list"></div>
+            </div>
+        </section>
     </div>
 </div>
 
-
-<div class="toast-container position-fixed top-0 end-0 p-3">
-    <div id="liveToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
-        <div class="toast-header">
-            <strong class="toast-title me-auto">Information</strong>
-            <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+<!-- ========== Picker dialog ========== -->
+<div id="picker-modal" class="modal-overlay" hidden>
+    <div class="modal-dialog">
+        <div class="picker-header">
+            <span class="picker-title"></span>
+            <button class="picker-close game-btn tiny" type="button">✕</button>
         </div>
-        <div class="toast-body">
-            Hello world!
-        </div>
+        <input class="picker-search search-input" type="search" placeholder="Search…">
+        <div class="picker-types"></div>
+        <div class="picker-list scroll-area"></div>
     </div>
 </div>
 
-<div class="offcanvas offcanvas-end inventory-offcanvas" tabindex="-1" id="addItemCanvas">
-    <div class="offcanvas-header">
-        <h5 class="offcanvas-title">Choose item to add</h5>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
-    </div>
-
-    <div class="offcanvas-body">
-        <div class="accordion accordion-separated inventory-scroll"
-             id="accordionAddItem">
+<!-- ========== Fortunes manager dialog ========== -->
+<div id="fortune-modal" class="modal-overlay" hidden>
+    <div class="modal-dialog fortune-dialog">
+        <div class="picker-header">
+            <span class="picker-title">Fortunes</span>
+            <button class="picker-close game-btn tiny" type="button">✕</button>
         </div>
+        <div id="fortune-modal-slots" class="fortune-slots"></div>
+        <div class="fortunes-toolbar">
+            <span id="fortunes-count" class="inv-count"></span>
+            <button id="add-fortune-btn" class="game-btn primary">+ Fortune</button>
+        </div>
+        <div id="fortunes-list" class="fortunes-grid scroll-area"></div>
     </div>
 </div>
 
+<div id="toast-root" hidden></div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"
-        integrity="sha384-geWF76RCwLtnZ8qwWowPQNguL3RmwHVBC9FhGdlKrxdiJJigb/j/68SIy3Te4Bkz"
-        crossorigin="anonymous"></script>
+<script src="content/data/database.gen.js"></script>
+<script src="content/data/fortune_icons.js"></script>
 <script src="scripts/utils.js"></script>
-<script src="scripts/main.js"></script>
-<script src="scripts/file_zone.js"></script>
+<script src="scripts/state.js"></script>
+<script src="scripts/db.js"></script>
 <script src="scripts/toast.js"></script>
+<script src="scripts/picker.js"></script>
+<script src="scripts/fileio.js"></script>
+<script src="scripts/character.js"></script>
 <script src="scripts/attributes.js"></script>
+<script src="scripts/equipment.js"></script>
 <script src="scripts/inventory.js"></script>
-<script src="scripts/equipped.js"></script>
-<script src="scripts/general_info.js"></script>
-<script src="scripts/select_item.js"></script>
-
-<link rel="stylesheet" href="styles/main.css" type="text/css" />
-
+<script src="scripts/fortunes.js"></script>
+<script src="scripts/main.js"></script>
 </body>
 </html>
