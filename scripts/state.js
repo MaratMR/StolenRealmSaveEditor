@@ -33,6 +33,7 @@ function nowGameTimeString() {
 
 function markDirty() {
     SAVE_STATE.dirty = true;
+    if (typeof scheduleDraftSave === "function") scheduleDraftSave();
     const btn = document.getElementById("download-btn");
     if (btn) btn.classList.add("dirty");
 }

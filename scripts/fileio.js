@@ -75,6 +75,7 @@ function openSaveText(fileName, text) {
     document.getElementById("start-screen").hidden = true;
     document.getElementById("editor").hidden = false;
 
+    if (typeof saveDraftNow === "function") saveDraftNow();
     renderAll();
 }
 
@@ -100,6 +101,7 @@ function resetToStartScreen() {
     SAVE_STATE.json = null;
     SAVE_STATE.fileName = null;
     SAVE_STATE.dirty = false;
+    if (typeof clearDraft === "function") clearDraft();
     document.getElementById("editor").hidden = true;
     document.getElementById("start-screen").hidden = false;
 }

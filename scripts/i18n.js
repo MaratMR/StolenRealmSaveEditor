@@ -27,6 +27,10 @@ if (!SRSE_LANGS.ru) SRSE_LANGS.ru = SRSE_NATIVE.ru;
 // preferred via SRSE_L10N when the dump provides them).
 const SRSE_UI_RU = {
     "Stolen Realm Save Editor": "Редактор сохранений Stolen Realm",
+    "Language": "Язык",
+    "Unsaved changes from last session were found:": "Найдены несохранённые изменения прошлого сеанса:",
+    "Restore": "Восстановить",
+    "Discard": "Не восстанавливать",
     "Drop your save file here": "Перетащите сюда файл сохранения",
     "or click to choose": "или нажмите, чтобы выбрать",
     "Character files are located here:": "Файлы персонажей здесь:",
@@ -166,10 +170,231 @@ try {
     else SRSE_LANG = detectLang() || "en";
 } catch { /* private mode etc. */ }
 
+const SRSE_UI_EXTRA = {
+    "es-419": {
+        "Drop your save file here": "Suelta aquí tu archivo de guardado",
+        "or click to choose": "o haz clic para elegir",
+        "Character files are located here:": "Los archivos de personaje están aquí:",
+        "Unsaved changes from last session were found:": "Se encontraron cambios sin guardar de la última sesión:",
+        "Restore": "Restaurar",
+        "Discard": "Descartar",
+        "Download save": "Descargar guardado",
+        "Close file": "Cerrar archivo",
+        "Character name": "Nombre del personaje",
+        "Language": "Idioma",
+        "Loading databases…": "Cargando bases de datos…",
+        "Databases failed to load — refresh the page.": "No se pudieron cargar las bases de datos: actualiza la página.",
+        "Editable: name · level · gold · attributes · inventory (add / remove / stacks / level / mods) · equipment · fortunes.": "Editables: nombre · nivel · oro · Atributos · Inventario (añadir / quitar · pilas · nivel · mods) · equipo · Fortunas.",
+        "All other save fields (quests, skills, appearance) are kept unchanged.": "Los demás campos de la partida guardada (misiones, habilidades, aspecto) se mantienen sin cambios.",
+        "Databases: {0} items · {1} mods · {2} fortunes": "Bases de datos: {0} objetos · {1} mods · {2} Fortunas"
+    },
+    "de": {
+        "Drop your save file here": "Legen Sie Ihre Speicherdatei hier ab",
+        "or click to choose": "oder klicken Sie zum Auswählen",
+        "Character files are located here:": "Die Charakterdateien befinden sich hier:",
+        "Unsaved changes from last session were found:": "Nicht gespeicherte Änderungen der letzten Sitzung gefunden:",
+        "Restore": "Wiederherstellen",
+        "Discard": "Verwerfen",
+        "Download save": "Speicher herunterladen",
+        "Close file": "Datei schließen",
+        "Character name": "Name des Charakters",
+        "Language": "Sprache",
+        "Loading databases…": "Datenbanken werden geladen…",
+        "Databases failed to load — refresh the page.": "Datenbanken konnten nicht geladen werden – Seite neu laden.",
+        "Editable: name · level · gold · attributes · inventory (add / remove / stacks / level / mods) · equipment · fortunes.": "Bearbeitbar: Name · Stufe · Gold · Attribute · Inventar (hinzufügen / entfernen · Stapel · Stufe · Mods) · Ausrüstung · Schicksale.",
+        "All other save fields (quests, skills, appearance) are kept unchanged.": "Alle anderen Speicherfelder (Quests, Fähigkeiten, Aussehen) bleiben unverändert.",
+        "Databases: {0} items · {1} mods · {2} fortunes": "Datenbanken: {0} Gegenstände · {1} Mods · {2} Schicksale",
+        "Health/Mana/Armor are derived values — the game recalculates them on its own.": "Leben/Mana/Rüstung sind abgeleitete Werte – das Spiel berechnet sie selbst."
+    },
+    "fr": {
+        "Drop your save file here": "Déposez votre fichier de sauvegarde ici",
+        "or click to choose": "ou cliquez pour choisir",
+        "Character files are located here:": "Les fichiers de personnage se trouvent ici :",
+        "Unsaved changes from last session were found:": "Modifications non enregistrées de la session précédente trouvées :",
+        "Restore": "Restaurer",
+        "Discard": "Ignorer",
+        "Download save": "Télécharger la sauvegarde",
+        "Close file": "Fermer le fichier",
+        "Character name": "Nom du personnage",
+        "Language": "Langue",
+        "Loading databases…": "Chargement des bases de données…",
+        "Databases failed to load — refresh the page.": "Échec du chargement des bases — rechargez la page.",
+        "Editable: name · level · gold · attributes · inventory (add / remove / stacks / level / mods) · equipment · fortunes.": "Modifiables : nom · niveau · or · Attributs · Inventaire (ajouter / supprimer · piles · niveau · mods) · équipement · Fortunes.",
+        "All other save fields (quests, skills, appearance) are kept unchanged.": "Les autres champs de la sauvegarde (quêtes, compétences, apparence) restent inchangés.",
+        "Databases: {0} items · {1} mods · {2} fortunes": "Bases de données : {0} objets · {1} mods · {2} Fortunes",
+        "Health/Mana/Armor are derived values — the game recalculates them on its own.": "PV/mana/armure sont des valeurs dérivées — le jeu les recalcule lui-même."
+    },
+    "es": {
+        "Drop your save file here": "Suelta aquí tu archivo de guardado",
+        "or click to choose": "o haz clic para elegir",
+        "Character files are located here:": "Los archivos de personaje están aquí:",
+        "Unsaved changes from last session were found:": "Se encontraron cambios sin guardar de la última sesión:",
+        "Restore": "Restaurar",
+        "Discard": "Descartar",
+        "Download save": "Descargar guardado",
+        "Close file": "Cerrar archivo",
+        "Character name": "Nombre del personaje",
+        "Language": "Idioma",
+        "Loading databases…": "Cargando bases de datos…",
+        "Databases failed to load — refresh the page.": "No se pudieron cargar las bases de datos: actualiza la página.",
+        "Editable: name · level · gold · attributes · inventory (add / remove / stacks / level / mods) · equipment · fortunes.": "Editables: nombre · nivel · oro · Atributos · Inventario (añadir / quitar · pilas · nivel · mods) · equipo · Fortunas.",
+        "All other save fields (quests, skills, appearance) are kept unchanged.": "Los demás campos de la partida guardada (misiones, habilidades, aspecto) se mantienen sin cambios.",
+        "Databases: {0} items · {1} mods · {2} fortunes": "Bases de datos: {0} objetos · {1} mods · {2} Fortunas",
+        "Health/Mana/Armor are derived values — the game recalculates them on its own.": "La salud/maná/armadura son valores derivados: el juego los recalcula solo."
+    },
+    "it": {
+        "Drop your save file here": "Trascina qui il tuo file di salvataggio",
+        "or click to choose": "o fai clic per scegliere",
+        "Character files are located here:": "I file dei personaggi si trovano qui:",
+        "Unsaved changes from last session were found:": "Trovate modifiche non salvate dell'ultima sessione:",
+        "Restore": "Ripristina",
+        "Discard": "Scarta",
+        "Download save": "Scarica salvataggio",
+        "Close file": "Chiudi file",
+        "Character name": "Nome del personaggio",
+        "Language": "Lingua",
+        "Loading databases…": "Caricamento database…",
+        "Databases failed to load — refresh the page.": "Caricamento dei database non riuscito: ricarica la pagina.",
+        "Editable: name · level · gold · attributes · inventory (add / remove / stacks / level / mods) · equipment · fortunes.": "Modificabili: nome · livello · oro · Attributi · Inventario (aggiungi / rimuovi · pile · livello · mod) · equipaggiamento · Fortune.",
+        "All other save fields (quests, skills, appearance) are kept unchanged.": "Tutti gli altri campi del salvataggio (missioni, abilità, aspetto) restano invariati.",
+        "Databases: {0} items · {1} mods · {2} fortunes": "Database: {0} oggetti · {1} mod · {2} Fortune",
+        "Health/Mana/Armor are derived values — the game recalculates them on its own.": "Salute/mana/armatura sono valori derivati: il gioco ricalcola tutto da sé."
+    },
+    "pl": {
+        "Drop your save file here": "Upuść tutaj swój plik zapisu",
+        "or click to choose": "lub kliknij, aby wybrać",
+        "Character files are located here:": "Pliki postaci znajdują się tutaj:",
+        "Unsaved changes from last session were found:": "Znaleziono niezapisane zmiany z ostatniej sesji:",
+        "Restore": "Przywróć",
+        "Discard": "Odrzuć",
+        "Download save": "Pobierz zapis",
+        "Close file": "Zamknij plik",
+        "Character name": "Imię postaci",
+        "Language": "Język",
+        "Loading databases…": "Ładowanie baz danych…",
+        "Databases failed to load — refresh the page.": "Nie udało się wczytać baz danych — odśwież stronę.",
+        "Editable: name · level · gold · attributes · inventory (add / remove / stacks / level / mods) · equipment · fortunes.": "Edytowalne: imię · poziom · złoto · Atrybuty · Ekwipunek (dodaj / usuń · stosy · poziom · modyfikacje) · ekwipunek · Losy.",
+        "All other save fields (quests, skills, appearance) are kept unchanged.": "Wszystkie inne pola zapisu (questy, umiejętności, wygląd) pozostają bez zmian.",
+        "Databases: {0} items · {1} mods · {2} fortunes": "Bazy danych: {0} przedmiotów · {1} modyfikacji · {2} Losy",
+        "Health/Mana/Armor are derived values — the game recalculates them on its own.": "Zdrowie/mana/pancerz to wartości pochodne — gra przelicza je sama."
+    },
+    "pt": {
+        "Drop your save file here": "Solte aqui o seu arquivo de save",
+        "or click to choose": "ou clique para escolher",
+        "Character files are located here:": "Os arquivos de personagem ficam aqui:",
+        "Unsaved changes from last session were found:": "Alterações não salvas da última sessão encontradas:",
+        "Restore": "Restaurar",
+        "Discard": "Descartar",
+        "Download save": "Baixar save",
+        "Close file": "Fechar arquivo",
+        "Character name": "Nome do personagem",
+        "Language": "Idioma",
+        "Loading databases…": "Carregando bancos de dados…",
+        "Databases failed to load — refresh the page.": "Falha ao carregar os bancos de dados — recarregue a página.",
+        "Editable: name · level · gold · attributes · inventory (add / remove / stacks / level / mods) · equipment · fortunes.": "Editáveis: nome · nível · ouro · Atributos · Inventário (adicionar / remover · pilhas · nível · mods) · equipamento · Fortunas.",
+        "All other save fields (quests, skills, appearance) are kept unchanged.": "Todos os outros campos do save (missões, habilidades, aparência) permanecem inalterados.",
+        "Databases: {0} items · {1} mods · {2} fortunes": "Bancos de dados: {0} itens · {1} mods · {2} Fortunas",
+        "Health/Mana/Armor are derived values — the game recalculates them on its own.": "Vida/mana/armadura são valores derivados — o jogo os recalcula sozinho."
+    },
+    "tr": {
+        "Drop your save file here": "Oyun kaydınızı buraya bırakın",
+        "or click to choose": "veya seçmek için tıklayın",
+        "Character files are located here:": "Karakter dosyaları burada:",
+        "Unsaved changes from last session were found:": "Son oturumdan kaydedilmemiş değişiklikler bulundu:",
+        "Restore": "Geri yükle",
+        "Discard": "At",
+        "Download save": "Kaydı indir",
+        "Close file": "Dosyayı kapat",
+        "Character name": "Karakter adı",
+        "Language": "Dil",
+        "Loading databases…": "Veritabanları yükleniyor…",
+        "Databases failed to load — refresh the page.": "Veritabanları yüklenemedi — sayfayı yenileyin.",
+        "Editable: name · level · gold · attributes · inventory (add / remove / stacks / level / mods) · equipment · fortunes.": "Düzenlenebilir: ad · seviye · altın · Öznitelikler · Envanter (ekle / çıkar · yığın · seviye · mod) · kuşam · Servetler.",
+        "All other save fields (quests, skills, appearance) are kept unchanged.": "Kayıttaki diğer alanlar (görevler, yetenekler, görünüm) değiştirilmeden kalır.",
+        "Databases: {0} items · {1} mods · {2} fortunes": "Veritabanları: {0} eşya · {1} mod · {2} Servetler",
+        "Health/Mana/Armor are derived values — the game recalculates them on its own.": "Sağlık/mana/zırh türetilmiş değerlerdir — oyun bunları kendisi hesaplar."
+    },
+    "ja": {
+        "Drop your save file here": "セーブファイルをここにドロップ",
+        "or click to choose": "またはクリックして選択",
+        "Character files are located here:": "キャラクターファイルの場所:",
+        "Unsaved changes from last session were found:": "前回のセッションの未保存の変更が見つかりました:",
+        "Restore": "復元",
+        "Discard": "破棄",
+        "Download save": "セーブをダウンロード",
+        "Close file": "ファイルを閉じる",
+        "Character name": "キャラクター名",
+        "Language": "言語",
+        "Loading databases…": "データベース読み込み中…",
+        "Databases failed to load — refresh the page.": "データベースの読み込みに失敗しました — ページを再読み込みしてください。",
+        "Editable: name · level · gold · attributes · inventory (add / remove / stacks / level / mods) · equipment · fortunes.": "編集可能: 名前 · レベル · ゴールド · 属性 · 在庫（追加 / 削除 · 個数 · レベル · モッド）· 装備 · 運命。",
+        "All other save fields (quests, skills, appearance) are kept unchanged.": "セーブの他の項目（クエスト、スキル、外見）は変更されません。",
+        "Databases: {0} items · {1} mods · {2} fortunes": "データベース: アイテム {0} · モッド {1} · 運命 {2}",
+        "Health/Mana/Armor are derived values — the game recalculates them on its own.": "体力/マナ/鎧は派生値です — ゲームが自動で再計算します。"
+    },
+    "ko": {
+        "Drop your save file here": "세이브 파일을 여기로 드롭하세요",
+        "or click to choose": "또는 클릭하여 선택",
+        "Character files are located here:": "캐릭터 파일 위치:",
+        "Unsaved changes from last session were found:": "이전 세션의 저장되지 않은 변경 사항이 있습니다:",
+        "Restore": "복원",
+        "Discard": "버리기",
+        "Download save": "세이브 다운로드",
+        "Close file": "파일 닫기",
+        "Character name": "캐릭터 이름",
+        "Language": "언어",
+        "Loading databases…": "데이터베이스 로딩 중…",
+        "Databases failed to load — refresh the page.": "데이터베이스 로드 실패 — 페이지를 새로고침하세요.",
+        "Editable: name · level · gold · attributes · inventory (add / remove / stacks / level / mods) · equipment · fortunes.": "편집 가능: 이름 · 레벨 · 골드 · 속성 · 인벤토리(추가 / 제거 · 묶음 · 레벨 · 모드) · 장비 · 운명들.",
+        "All other save fields (quests, skills, appearance) are kept unchanged.": "세이브의 다른 항목(퀘스트, 기술, 외형)은 그대로 유지됩니다.",
+        "Databases: {0} items · {1} mods · {2} fortunes": "데이터베이스: 항목 {0}개 · 모드 {1}개 · 운명들 {2}개",
+        "Health/Mana/Armor are derived values — the game recalculates them on its own.": "체력/마나/방어구는 파생 값입니다 — 게임이 자동으로 다시 계산합니다."
+    },
+    "zh": {
+        "Drop your save file here": "将存档文件拖放到此处",
+        "or click to choose": "或点击选择",
+        "Character files are located here:": "角色文件位置：",
+        "Unsaved changes from last session were found:": "发现上次会话未保存的修改：",
+        "Restore": "恢复",
+        "Discard": "放弃",
+        "Download save": "下载存档",
+        "Close file": "关闭文件",
+        "Character name": "角色名",
+        "Language": "语言",
+        "Loading databases…": "正在加载数据库…",
+        "Databases failed to load — refresh the page.": "数据库加载失败 — 请刷新页面。",
+        "Editable: name · level · gold · attributes · inventory (add / remove / stacks / level / mods) · equipment · fortunes.": "可编辑：名字 · 等级 · 金币 · 属性 · 库存（添加 / 移除 · 堆叠 · 等级 · 词缀）· 装备 · 命运。",
+        "All other save fields (quests, skills, appearance) are kept unchanged.": "存档中的其他字段（任务、技能、外观）保持不变。",
+        "Databases: {0} items · {1} mods · {2} fortunes": "数据库：{0} 物品 · {1} 词缀 · {2} 命运",
+        "Health/Mana/Armor are derived values — the game recalculates them on its own.": "生命/法力/护甲为衍生数值 — 游戏会自动重新计算。"
+    },
+    "zh-TW": {
+        "Drop your save file here": "將存檔檔案拖放至此",
+        "or click to choose": "或點擊選擇",
+        "Character files are located here:": "角色檔案位置：",
+        "Unsaved changes from last session were found:": "發現上次工作階段未儲存的修改：",
+        "Restore": "復原",
+        "Discard": "放棄",
+        "Download save": "下載存檔",
+        "Close file": "關閉檔案",
+        "Character name": "角色名稱",
+        "Language": "語言",
+        "Loading databases…": "正在載入資料庫…",
+        "Databases failed to load — refresh the page.": "資料庫載入失敗 — 請重新整理頁面。",
+        "Editable: name · level · gold · attributes · inventory (add / remove / stacks / level / mods) · equipment · fortunes.": "可編輯：名字 · 等級 ·金幣 · 屬性 · 庫存（新增 / 移除 · 堆疊 · 等級 · 詞綴）· 裝備 · 財富。",
+        "All other save fields (quests, skills, appearance) are kept unchanged.": "存檔中的其他欄位（任務、技能、外觀）保持不變。",
+        "Databases: {0} items · {1} mods · {2} fortunes": "資料庫：{0} 物品 · {1} 詞綴 · {2} 財富",
+        "Health/Mana/Armor are derived values — the game recalculates them on its own.": "生命/法力/護甲為衍生數值 — 遊戲會自動重新計算。"
+    }
+};
+
 function t(key) {
     if (SRSE_LANG === "en" || typeof key !== "string") return key;
     const game = SRSE_L10N[SRSE_LANG];
-    return (game && game[key]) || (SRSE_LANG === "ru" && SRSE_UI_RU[key]) || key;
+    if (game && game[key]) return game[key];
+    if (SRSE_LANG === "ru") { if (SRSE_UI_RU[key]) return SRSE_UI_RU[key]; }
+    else { const ui = SRSE_UI_EXTRA[SRSE_LANG]; if (ui && ui[key]) return ui[key]; }
+    return key;
 }
 
 // translated item / mod / fortune names from the game dump (content/data/names.gen.js)
@@ -203,19 +428,55 @@ function setLang(lang) {
     if (typeof rerenderAllForLanguage === "function") rerenderAllForLanguage();
 }
 
-function renderLangSwitch() {
-    const root = document.getElementById("lang-switch");
-    if (!root) return;
-    root.innerHTML = "";
-    for (const [code, label] of Object.entries(SRSE_LANGS)) {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "game-btn tiny lang-btn" + (code === SRSE_LANG ? " active" : "");
-        b.textContent = label;
-        b.addEventListener("click", () => setLang(code));
-        root.appendChild(b);
-    }
+const GLOBE_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+    <circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/>
+    <path d="M3.6 9h16.8M3.6 15h16.8"/></svg>`;
+
+function closeLangMenu() {
+    document.querySelectorAll(".lang-menu").forEach(m => { m.hidden = true; });
+    document.querySelectorAll(".lang-globe").forEach(b => {
+        b.classList.remove("open"); b.setAttribute("aria-expanded", "false");
+    });
 }
+
+function renderLangSwitch() {
+    document.querySelectorAll(".lang-switch").forEach(root => {
+        root.innerHTML = "";
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "game-btn lang-globe";
+        btn.setAttribute("aria-label", t("Language"));
+        btn.setAttribute("aria-haspopup", "listbox");
+        btn.setAttribute("aria-expanded", "false");
+        btn.innerHTML = GLOBE_SVG + `<span class="lang-cur">${SRSE_LANG}</span>`;
+        btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const menu = root.querySelector(".lang-menu");
+            const wasHidden = menu.hidden;
+            closeLangMenu();
+            menu.hidden = !wasHidden;
+            btn.classList.toggle("open", !menu.hidden);
+            btn.setAttribute("aria-expanded", String(!menu.hidden));
+        });
+        const menu = document.createElement("div");
+        menu.className = "lang-menu";
+        menu.hidden = true;
+        menu.addEventListener("click", (e) => e.stopPropagation());
+        for (const [code, label] of Object.entries(SRSE_LANGS)) {
+            const item = document.createElement("button");
+            item.type = "button";
+            item.className = "lang-item" + (code === SRSE_LANG ? " active" : "");
+            item.textContent = label;
+            item.addEventListener("click", () => { closeLangMenu(); setLang(code); });
+            menu.appendChild(item);
+        }
+        root.appendChild(btn);
+        root.appendChild(menu);
+    });
+}
+
+document.addEventListener("click", closeLangMenu);
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeLangMenu(); });
 
 renderLangSwitch();
 applyStaticI18n();

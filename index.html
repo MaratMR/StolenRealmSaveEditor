@@ -15,6 +15,7 @@
 <div id="start-screen" class="center-screen">
     <div class="frame-panel start-panel">
         <span class="frame-label" data-i18n="Stolen Realm Save Editor">Stolen Realm Save Editor</span>
+        <div class="lang-switch start-lang"></div>
         <div id="dropzone">
             <div class="drop-title" data-i18n="Drop your save file here">Drop your save file here</div>
             <div class="drop-title" data-i18n="or click to choose">or click to choose</div>
@@ -24,6 +25,15 @@
             </div>
             <div class="drop-capabilities" data-i18n="Editable: name · level · gold · attributes · inventory (add / remove / stacks / level / mods) · equipment · fortunes.">
                 Editable: name · level · gold · attributes · inventory (add / remove / stacks / level / mods) · equipment · fortunes.
+            </div>
+            <div id="draft-banner" hidden>
+                <span data-i18n="Unsaved changes from last session were found:">Unsaved changes from last session were found:</span>
+                <span id="draft-file" class="mono"></span>
+                <span id="draft-date" class="draft-date"></span>
+                <div class="draft-actions">
+                    <button id="draft-restore" type="button" class="game-btn primary" data-i18n="Restore">Restore</button>
+                    <button id="draft-discard" type="button" class="game-btn" data-i18n="Discard">Discard</button>
+                </div>
             </div>
             <div class="drop-capabilities" data-i18n="All other save fields (quests, skills, appearance) are kept unchanged.">
                 All other save fields (quests, skills, appearance) are kept unchanged.
@@ -38,10 +48,10 @@
 <!-- ========== Editor ========== -->
 <div id="editor" hidden>
     <header id="topbar">
-        <input id="character-name" class="name-input" type="text" data-i18n-placeholder="Character name" placeholder="Character name" aria-label="Character name">
         <span id="file-name" class="file-name"></span>
+        <input id="character-name" class="name-input" type="text" data-i18n-placeholder="Character name" placeholder="Character name" aria-label="Character name">
         <div class="topbar-actions">
-            <div id="lang-switch" class="lang-switch"></div>
+            <div class="lang-switch"></div>
             <button id="download-btn" class="game-btn primary" data-i18n="Download save">Download save</button>
             <button id="new-file-btn" class="game-btn" data-i18n="Close file">Close file</button>
         </div>
@@ -50,6 +60,7 @@
     <div class="editor-grid">
         <section class="frame-panel" id="attributes-panel">
             <span class="frame-label" data-i18n="Attributes">Attributes</span>
+            <div class="attr-scroll">
             <div class="attr-row big">
                 <label for="level" data-i18n="Level">Level</label>
                 <span class="stepper">
@@ -108,6 +119,7 @@
                 </span>
             </div>
             <div class="attr-note" data-i18n="Health/Mana/Armor are derived values — the game recalculates them on its own.">Health/Mana/Armor are derived values — the game recalculates them on its own.</div>
+            </div>
         </section>
 
         <section class="frame-panel" id="equipped-panel">
@@ -192,6 +204,7 @@
 <script src="scripts/equipment.js"></script>
 <script src="scripts/inventory.js"></script>
 <script src="scripts/fortunes.js"></script>
+<script src="scripts/draft.js"></script>
 <script src="scripts/main.js"></script>
 </body>
 </html>

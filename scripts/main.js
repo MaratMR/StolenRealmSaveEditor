@@ -31,6 +31,8 @@ async function boot() {
             const f = pendingFile;
             pendingFile = null;
             handleFile(f);
+        } else if (typeof showDraftPrompt === "function") {
+            showDraftPrompt();
         }
     } catch (err) {
         console.error(err);

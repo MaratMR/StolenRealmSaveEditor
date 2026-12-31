@@ -195,6 +195,18 @@ poolEl.addEventListener("dragend", e => {
 });
 poolEl.addEventListener("click", () => openFortuneModal());
 
+// Hide the chip pool only when the fortunes panel is genuinely too short for
+// it (a crippled half-row of chips looks bad); driven by real panel height,
+// not viewport media queries, so big windows always show the full pool.
+function applyFortuneCompact() {
+    const panel = document.getElementById("fortunes-panel");
+    if (panel) panel.classList.toggle("compact", panel.clientHeight < 300);
+}
+window.addEventListener("resize", () => requestAnimationFrame(applyFortuneCompact));
+// Fallback: some environments (zoom via OS, CDP metrics, restore from tray) skip
+// resize events; a 400 ms check keeps the compact state honest at negligible cost.
+setInterval(applyFortuneCompact, 400);
+
 function renderFortunes() {
     const list = SAVE_STATE.json?.FortuneSaveData ?? [];
     const equippedCount = list.filter(f => f.IsEquipped).length;
@@ -236,6 +248,7 @@ function renderFortunes() {
             <div class="fortune-desc"${open ? "" : " hidden"}>${db ? gameTextToHtml(db.Description) : ""}</div>`;
         fortunesListEl.appendChild(row);
     }
+    applyFortuneCompact();
 }
 
 fortunesListEl.addEventListener("click", e => {
