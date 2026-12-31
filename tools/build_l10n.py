@@ -30,8 +30,10 @@ LANG_CODES = {
     "TraditionalChinese": "zh-TW",
 }
 
-en = {}
+# In the game tables the entry Key *is* the English source text
+# (GetLocalizationData returns null for English - the UI prints the key).
 langs = {code: {} for code in LANG_CODES.values() if code != "en"}
+all_keys = set()
 for line in open(LOC, encoding="utf-8-sig"):
     parts = line.rstrip("\n").split("\t")
     if len(parts) < 4:
@@ -40,14 +42,13 @@ for line in open(LOC, encoding="utf-8-sig"):
     if not key:
         continue
     code = LANG_CODES.get(lang)
-    if code == "en":
-        en[key] = value
-    elif code:
+    if code and code != "en":
+        all_keys.add(key)
         langs[code][key] = value
 
 en_by_norm = {}
-for k, v in en.items():
-    en_by_norm.setdefault(" ".join(v.lower().split()).strip("<>"), []).append(k)
+for k in all_keys:
+    en_by_norm.setdefault(" ".join(k.lower().split()).strip("<>"), []).append(k)
 
 wanted = set()
 src_re = re.compile(r'\bt[f]?\(\s*"((?:[^"\\]|\\.)*)"')
@@ -85,7 +86,7 @@ with open(OUT, "w", encoding="utf-8", newline="\n") as f:
     json.dump(payload, f, ensure_ascii=False, indent=None)
     f.write(";\n")
 
-print("game strings: en %d" % len(en), "; per language:",
+print("game keys (English): %d" % len(all_keys), "; per language:",
       {code: len(t) for code, t in per_lang.items()})
 print("editor strings: %d" % len(wanted))
 if missing:
