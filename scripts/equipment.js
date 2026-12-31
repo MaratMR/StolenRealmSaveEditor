@@ -127,7 +127,7 @@ equippedListEl.addEventListener("drop", e => {
         if (dragCtx.kind === "inv") {
             const entry = entryAtIdx(dragCtx.idx);
             const db = entry && DB.itemByGuid.get(entry.ItemGuid);
-            if (db) showToast(t("Wrong slot"), tf("\"{0}\" cannot be equipped to {1}.", escapeHtml(db.ItemName), t(SLOT_NAMES[slot])));
+            if (db) showToast(t("Wrong slot"), tf("\"{0}\" cannot be equipped to {1}.", escapeHtml(tn(db.ItemName)), t(SLOT_NAMES[slot])));
         }
         return;
     }

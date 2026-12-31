@@ -55,11 +55,18 @@ html, body {
     box-shadow: 0 0 0 1px #000 inset, 0 6px 18px rgba(0,0,0,.35);
 }
 
+#editor { display: flex; flex-direction: column; min-height: 100vh; }
+
 .frame-label {
     position: absolute;
-    top: -11px;
-    left: 50%;
-    transform: translateX(-50%);
+    top: auto;
+    left: 0;
+    right: 0;
+    margin: -11px auto 0;
+    width: max-content;
+    max-width: calc(100% - 24px);
+    overflow: hidden;
+    text-overflow: ellipsis;
     background: var(--bg);
     border: 1px solid var(--line);
     padding: 2px 16px;
@@ -112,6 +119,9 @@ html, body {
 #topbar {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
+    row-gap: 8px;
+    flex: 0 0 auto;
     gap: 16px;
     padding: 14px 20px;
     border-bottom: 1px solid var(--line-soft);
@@ -171,7 +181,8 @@ html, body {
     padding: 26px 34px 22px;
     max-width: 2050px;
     margin: 0 auto;
-    height: calc(100vh - 66px);
+    flex: 1 1 auto;
+    min-height: 0;
     align-items: stretch;
 }
 #attributes-panel { grid-area: attr; align-self: start; max-height: 100%; overflow-y: auto; }
@@ -201,7 +212,7 @@ html, body {
 .game-btn.full-width { width: 100%; margin-top: 10px; }
 
 /* language switch */
-.lang-switch { display: flex; gap: 6px; align-items: center; margin-right: 6px; }
+.lang-switch { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; align-items: center; margin-right: 6px; }
 .lang-btn { opacity: .65; }
 .lang-btn.active { opacity: 1; border-color: var(--gold-hl); color: var(--gold-hl); }
 
@@ -210,7 +221,7 @@ html, body {
         grid-template-columns: 1fr;
         grid-template-areas: "attr" "equip" "fort" "inv";
         grid-template-rows: none;
-        height: auto;
+        flex: 0 0 auto;
     }
     #equipped-list { max-height: none; }
     #inventory-panel { height: auto; }

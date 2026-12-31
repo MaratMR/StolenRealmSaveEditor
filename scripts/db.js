@@ -61,7 +61,7 @@ function tierColor(modGuid) {
 
 function getItemTitle(entry) {
     // entry = {ItemName, ItemModIDs?, NumStacks?} merged view over DB item + save data
-    let title = entry.ItemName ?? "Unknown item";
+    let title = tn(entry.ItemName ?? "Unknown item");
     let tier = null;
 
     const mods = (entry.ItemModIDs ?? [])
@@ -71,8 +71,15 @@ function getItemTitle(entry) {
 
     for (const mod of mods) {
         switch (mod.ItemModType) {
-            case 0: title = `${mod.Name} ${title}`; break;
-            case 1: title = `${title} ${mod.SuffixPretext || "of"} ${mod.Name}`; break;
+            case 0: title = `${tn(mod.Name)} ${title}`; break;
+            case 1: {
+                const pretext = mod.SuffixPretext || "of";
+                const ptr = tn(pretext);
+                title = (ptr === pretext && SRSE_LANG !== "en")
+                    ? `${title} ${tn(mod.Name)}`      // no translated pretext: "Chainmail Огонь"
+                    : `${title} ${ptr} ${tn(mod.Name)}`;
+                break;
+            }
             case 2: tier = tierColor(mod.Guid); break;
         }
     }

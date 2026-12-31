@@ -55,7 +55,8 @@ function renderPickerList() {
 
     let visible = items.filter(i =>
         (type === "all" || String(i.ItemType) === String(type)) &&
-        (!q || (i.ItemName ?? i.Name ?? "").toLowerCase().includes(q)));
+        (!q || (i.ItemName ?? i.Name ?? "").toLowerCase().includes(q)
+            || tn(i.ItemName ?? i.Name ?? "").toLowerCase().includes(q)));
 
     const CAP = 400;
     const total = visible.length;

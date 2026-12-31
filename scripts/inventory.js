@@ -80,7 +80,8 @@ function inventoryEntries() {
     if (q) {
         rows = rows.filter(r => {
             const name = r.db ? getItemTitle({ ...r.db, ...r.entry }).title : r.entry.ItemGuid;
-            return name.toLowerCase().includes(q);
+            const raw = r.db ? (r.db.ItemName ?? "") : r.entry.ItemGuid;
+            return name.toLowerCase().includes(q) || raw.toLowerCase().includes(q);
         });
     }
 
@@ -159,7 +160,7 @@ function buildItemDetail(entry, db, stacks, level) {
 
     const modChips = (entry.ItemModIDs ?? []).map(guid => {
         const mod = DB.modByGuid.get(guid);
-        const name = mod ? `${t(MOD_TYPE_NAMES[mod.ItemModType] ?? "?")}: ${mod.Name}` : `? ${String(guid).slice(0, 8)}`;
+        const name = mod ? `${t(MOD_TYPE_NAMES[mod.ItemModType] ?? "?")}: ${tn(mod.Name)}` : `? ${String(guid).slice(0, 8)}`;
         const desc = mod ? `<div class="mod-desc">${gameTextToHtml(mod.Description)}</div>` : "";
         return `<div class="mod-chip"><span>${escapeHtml(name)}</span>${desc}<button class="chip-x" data-action="del-mod" data-mod="${guid}" title="${t("Remove mod")}">✕</button></div>`;
     }).join("");
@@ -206,7 +207,7 @@ function addInventoryItem(guid, { equipToSlot = null } = {}) {
     markDirty();
     renderInventory();
     const db = DB.itemByGuid.get(guid);
-    showToast(t("Done"), tf("Added to inventory: {0}", `<b>${escapeHtml(db?.ItemName ?? guid)}</b>`));
+    showToast(t("Done"), tf("Added to inventory: {0}", `<b>${escapeHtml(tn(db?.ItemName) ?? guid)}</b>`));
     return entry;
 }
 
@@ -273,7 +274,7 @@ inventoryListEl.addEventListener("click", e => {
                     entry.ItemModIDs ??= [];
                     if (entry.ItemModIDs.includes(guid)) {
                         const m = DB.modByGuid.get(guid);
-                        showToast(t("Already there"), tf("Mod \"{0}\" is already on this item.", escapeHtml(m?.Name ?? guid)));
+                        showToast(t("Already there"), tf("Mod \"{0}\" is already on this item.", escapeHtml(tn(m?.Name) ?? guid)));
                         return;
                     }
                     entry.ItemModIDs.push(guid);

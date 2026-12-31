@@ -66,7 +66,7 @@ function renderFortuneSlots(list) {
             box.innerHTML = f
                 ? `<img class="ficon" src="${fortuneIconPath(f.Guid)}" alt="" draggable="false">
                    <span class="fmeta">
-                     <span class="item-title ${db ? rarityClass(db.Rarity) : "rarity-unknown"}">${escapeHtml(db?.Name ?? t("Unknown"))}</span>
+                     <span class="item-title ${db ? rarityClass(db.Rarity) : "rarity-unknown"}">${escapeHtml(db ? tn(db.Name) : t("Unknown"))}</span>
                      <span class="fslot-level">${tf("Lv {0}", Math.round(Number(f.Level) || 1))}</span>
                    </span>
                    <button type="button" class="chip-x" data-action="unequip-fortune" data-slot="${s}" title="${t("Unequip")}">✕</button>`
@@ -174,7 +174,7 @@ function renderFortunePool(list) {
         chip.dataset.idx = String(idx);
         chip.title = t("Drag onto a slot to equip (click to open the manager)");
         chip.innerHTML = `<img src="${fortuneIconPath(f.Guid)}" alt="" draggable="false">
-            <span class="fchip-name ${db ? rarityClass(db.Rarity) : "rarity-unknown"}">${escapeHtml(db?.Name ?? t("Unknown"))}</span>`;
+            <span class="fchip-name ${db ? rarityClass(db.Rarity) : "rarity-unknown"}">${escapeHtml(db ? tn(db.Name) : t("Unknown"))}</span>`;
         poolEl.appendChild(chip);
     }
 }
@@ -211,7 +211,7 @@ function renderFortunes() {
 
     for (const { f, idx } of sorted) {
         const db = DB.fortuneByGuid.get(f.Guid) ?? null;
-        const name = db?.Name ?? `Unknown (${String(f.Guid).slice(0, 8)}…)`;
+        const name = db ? tn(db.Name) : `Unknown (${String(f.Guid).slice(0, 8)}…)`;
         const open = fortuneExpanded.has(f.Guid);
         const row = document.createElement("div");
         row.className = "fortune-row";
@@ -264,7 +264,7 @@ fortunesListEl.addEventListener("click", e => {
         const f = SAVE_STATE.json.FortuneSaveData[idx];
         if (!f) return;
         const db = DB.fortuneByGuid.get(f.Guid);
-        if (!confirm(tf("Delete fortune \"{0}\"?", db?.Name ?? f.Guid))) return;
+        if (!confirm(tf("Delete fortune \"{0}\"?", db ? tn(db.Name) : f.Guid))) return;
         SAVE_STATE.json.FortuneSaveData.splice(idx, 1);
         markDirty();
         renderFortunes();
@@ -321,7 +321,7 @@ addFortuneBtnEl.addEventListener("click", () => {
             markDirty();
             renderFortunes();
             const db = DB.fortuneByGuid.get(guid);
-            showToast(t("Done"), tf("Added fortune: {0}", `<b>${escapeHtml(db?.Name ?? guid)}</b>`));
+            showToast(t("Done"), tf("Added fortune: {0}", `<b>${escapeHtml(tn(db?.Name) ?? guid)}</b>`));
         },
     });
 });

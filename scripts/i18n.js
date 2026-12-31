@@ -172,6 +172,14 @@ function t(key) {
     return (game && game[key]) || (SRSE_LANG === "ru" && SRSE_UI_RU[key]) || key;
 }
 
+// translated item / mod / fortune names from the game dump (content/data/names.gen.js)
+const SRSE_NAMES = window.SRSE_NAMES || {};
+function tn(name) {
+    if (SRSE_LANG === "en" || typeof name !== "string" || !name) return name;
+    const tbl = SRSE_NAMES[SRSE_LANG];
+    return (tbl && tbl[name]) || name;
+}
+
 function tf(key, ...vals) {
     let s = t(key);
     vals.forEach((v, i) => { s = s.split(`{${i}}`).join(v); });
