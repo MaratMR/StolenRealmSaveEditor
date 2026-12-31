@@ -166,7 +166,7 @@ html, body {
     grid-template-areas:
         "attr  equip inv"
         "fort  fort  inv";
-    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
     gap: 18px 22px;
     padding: 26px 34px 22px;
     max-width: 2050px;
@@ -174,8 +174,13 @@ html, body {
     height: calc(100vh - 66px);
     align-items: stretch;
 }
-#attributes-panel { grid-area: attr; align-self: start; }
-#equipped-panel { grid-area: equip; align-self: start; min-height: 0; }
+#attributes-panel { grid-area: attr; align-self: start; max-height: 100%; overflow-y: auto; }
+#equipped-panel {
+    grid-area: equip;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
 #fortunes-panel {
     grid-area: fort;
     display: flex;
@@ -186,9 +191,9 @@ html, body {
 #fortunes-panel .game-btn.full-width { flex: none; }
 #inventory-panel { grid-area: inv; height: 100%; }
 #equipped-list {
-    overflow-y: auto;
-    max-height: calc(100vh - 280px);
+    flex: 1 1 auto;
     min-height: 120px;
+    overflow-y: auto;
     padding-right: 6px;
 }
 #fortunes-panel .fortune-slots { grid-template-columns: repeat(4, 1fr); }
