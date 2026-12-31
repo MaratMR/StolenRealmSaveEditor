@@ -32,10 +32,19 @@ LANG_CODES = {
 
 # In the game tables the entry Key *is* the English source text
 # (GetLocalizationData returns null for English - the UI prints the key).
+# Some long quest texts contain stray line breaks - continuation lines (those
+# not starting with a language name) are merged back into the previous record.
 langs = {code: {} for code in LANG_CODES.values() if code != "en"}
 all_keys = set()
-for line in open(LOC, encoding="utf-8-sig"):
-    parts = line.rstrip("\n").split("\t")
+records = []
+for raw in open(LOC, encoding="utf-8-sig"):
+    raw = raw.rstrip("\n").rstrip("\r")
+    parts = raw.split("\t")
+    if parts and parts[0] in LANG_CODES:
+        records.append(parts)
+    elif records:
+        records[-1][-1] += " " + raw
+for parts in records:
     if len(parts) < 4:
         continue
     lang, _cat, key, value = parts[0], parts[1], parts[2], "\t".join(parts[3:])
@@ -74,8 +83,12 @@ for w in sorted(wanted):
         continue
     for code, table in langs.items():
         val = table.get(hits[0], "")
-        if val:
-            per_lang[code][w] = val
+        if not val:
+            continue
+        # game texts are sentence-styled; UI labels keep capitalization
+        if w[0].isupper() and val[0].islower():
+            val = val[0].upper() + val[1:]
+        per_lang[code][w] = val
 
 payload = {code: table for code, table in per_lang.items() if table}
 with open(OUT, "w", encoding="utf-8", newline="\n") as f:
