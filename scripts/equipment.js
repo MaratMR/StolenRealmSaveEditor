@@ -56,20 +56,20 @@ function renderEquipment() {
             const { title, tier } = getItemTitle({ ...dbItem, ...entry });
             titleHtml = `<span class="item-title ${rarityClass(dbItem.Rarity)}">${escapeHtml(title)}${tier ? `<span class="tier-mark ${tier}">*</span>` : ""}</span>`;
         } else {
-            titleHtml = `<span class="item-title empty-slot">— empty —</span>`;
+            titleHtml = `<span class="item-title empty-slot">${t("— empty —")}</span>`;
         }
 
         row.innerHTML = `
             <img class="item-icon" src="${iconSrc}" alt="">
             <div class="equipped-info">
                 <div class="equipped-name">${titleHtml}</div>
-                <div class="equipped-meta">${dbItem ? `Level ${Number(entry.ItemLevel) || 1}` : SLOT_NAMES[slot]}</div>
+                <div class="equipped-meta">${dbItem ? tf("Level {0}", Number(entry.ItemLevel) || 1) : t(SLOT_NAMES[slot])}</div>
             </div>
             <div class="row-actions">
                 ${entry
-                    ? `<button class="game-btn tiny" data-slot="${slot}" data-action="unequip">Unequip</button>`
+                    ? `<button class="game-btn tiny" data-slot="${slot}" data-action="unequip">${t("Unequip")}</button>`
                     : ""}
-                <button class="game-btn tiny" data-slot="${slot}" data-action="replace">${entry ? "Replace" : "Select"}</button>
+                <button class="game-btn tiny" data-slot="${slot}" data-action="replace">${entry ? t("Replace") : t("Select")}</button>
             </div>`;
         equippedListEl.appendChild(row);
     }
@@ -127,7 +127,7 @@ equippedListEl.addEventListener("drop", e => {
         if (dragCtx.kind === "inv") {
             const entry = entryAtIdx(dragCtx.idx);
             const db = entry && DB.itemByGuid.get(entry.ItemGuid);
-            if (db) showToast("Wrong slot", `"${escapeHtml(db.ItemName)}" cannot be equipped to ${SLOT_NAMES[slot]}.`);
+            if (db) showToast(t("Wrong slot"), tf("\"{0}\" cannot be equipped to {1}.", escapeHtml(db.ItemName), t(SLOT_NAMES[slot])));
         }
         return;
     }
@@ -137,7 +137,7 @@ equippedListEl.addEventListener("drop", e => {
         dragCtx = null;
         if (entry) {
             equipEntry(entry, slot);
-            showToast("Equipped", `Moved to ${SLOT_NAMES[slot]} slot.`);
+            showToast(t("Equipped"), tf("Moved to {0} slot.", t(SLOT_NAMES[slot])));
         }
     } else {
         dragCtx = null;
@@ -158,12 +158,12 @@ equippedListEl.addEventListener("click", e => {
     if (btn.dataset.action === "replace") {
         const wantedType = EQUIP_SLOT_TYPE[slot];
         openPicker({
-            title: `Add item: ${SLOT_NAMES[slot]}`,
+            title: tf("Add item: {0}", t(SLOT_NAMES[slot])),
             items: DB.ITEMS.filter(i => i.ItemType === wantedType),
             showTypeFilter: false,
             onPick: guid => {
                 const entry = addInventoryItem(guid, { equipToSlot: slot });
-                if (entry) showToast("Done", "Item equipped.");
+                if (entry) showToast(t("Done"), t("Item equipped."));
             },
         });
     }

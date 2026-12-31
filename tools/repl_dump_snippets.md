@@ -40,11 +40,25 @@ new System.Action(() => { var dir = System.IO.Path.Combine(Environment.GetFolder
 new System.Action(() => { var dir = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "SRERuntimeDump"); var flags = System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance; var sb = new System.Text.StringBuilder(); foreach (var m in Burst2Flame.Game.Instance.ItemMods) { if (m == null) continue; sb.Append(m.Guid).Append('\t').Append(m.name); foreach (var f in m.GetType().GetFields(flags)) { object v = null; try { v = f.GetValue(m); } catch { } string s; if (v == null) s = ""; else if (v is string) s = (string)v; else if (v is System.Collections.IDictionary) s = ""; else if (v is System.Collections.IEnumerable) { var parts = new System.Collections.Generic.List<string>(); foreach (var o in (System.Collections.IEnumerable)v) parts.Add(o == null ? "" : (o is UnityEngine.Object ? ((UnityEngine.Object)o).name : o.ToString())); s = string.Join(";", parts); } else s = v.ToString(); s = s.Replace("\r", " ").Replace("\n", " ").Replace("\t", " "); sb.Append('\t').Append(f.Name).Append('=').Append(s); } sb.AppendLine(); } System.IO.File.WriteAllText(System.IO.Path.Combine(dir, "mods_refl.tsv"), sb.ToString()); UnityEngine.Debug.Log("MODS REFL OK"); }).Invoke();
 ```
 
+## 6. Localization (English + Russian UI strings)
+
+The game localizes through its own `LocalizationData` ScriptableObjects
+(`LanguageChoice` -> category -> entries with `Key`/`Value`), Odin-serialized
+like the tables — offline parsing does not work, so dump it live. Run the
+snippet below once in the C# console:
+
+```csharp
+new System.Action(() => { var dir = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "SRERuntimeDump"); System.IO.Directory.CreateDirectory(dir); var t = System.Type.GetType("LocalizationData, Assembly-CSharp"); if (t == null) { UnityEngine.Debug.Log("LOC: type not found"); return; } var df = t.GetField("LocalizationDictionary", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance); var sb = new System.Text.StringBuilder(); int n = 0; foreach (var obj in UnityEngine.Resources.FindObjectsOfTypeAll(t)) { var langs = df.GetValue(obj) as System.Collections.IDictionary; if (langs == null) continue; foreach (System.Collections.DictionaryEntry lang in langs) { string lname = lang.Key.ToString(); if (lname != "English" && lname != "Russian") continue; var cats = lang.Value as System.Collections.IDictionary; if (cats == null) continue; foreach (System.Collections.DictionaryEntry cat in cats) { var list = cat.Value as System.Collections.IList; if (list == null) continue; foreach (var e in list) { var et = e.GetType(); var kf = et.GetField("Key"); var vf = et.GetField("Value"); if (kf == null || vf == null) continue; string key = (string)kf.GetValue(e); string val = (string)vf.GetValue(e); if (string.IsNullOrEmpty(key) || string.IsNullOrEmpty(val)) continue; val = val.Replace("\r", " ").Replace("\n", " ").Replace("\t", " "); sb.Append(lname).Append('\t').Append(cat.Key).Append('\t').Append(key).Append('\t').Append(val).AppendLine(); n++; } } } } System.IO.File.WriteAllText(System.IO.Path.Combine(dir, "loc.tsv"), sb.ToString()); UnityEngine.Debug.Log("LOC TSV lines: " + n); }).Invoke();
+```
+
 ## Afterwards
 
-- `tools/update_db_from_dump.py` consumes the TSVs (paths at the top of the
-  file) and prints the diff; `--apply` updates `content/data/*.json`,
+- `tools/update_db_from_dump.py` consumes the TSVs (dump folder defaults to
+  `%USERPROFILE%\Documents\SRERuntimeDump`, override with `SRE_DUMP_DIR`) and
+  prints the diff; `--apply` updates `content/data/*.json`,
   `tools/fortune_icons.json` and both JS bundles.
+- `tools/build_l10n.py` turns `loc.tsv` into `content/data/l10n.gen.js` — the
+  Russian UI strings of the editor, matched to the editor's English labels.
 - The `icon`/`iconTex` columns of `fortunes.tsv` drive `tools/extract_icons.py`
   (UnityPy over `resources.assets`; re-run on segfaults) to refresh the real
   fortune icon PNGs in `content/fortunes/`.

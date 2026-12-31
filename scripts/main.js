@@ -1,6 +1,15 @@
 ﻿// Entry point: load bundled databases, wire the toolbar, render panels.
 "use strict";
 
+function rerenderAllForLanguage() {
+    rebuildTypeFilters();
+    const statusEl = document.getElementById("db-status");
+    if (statusEl && DB.ready) {
+        statusEl.textContent = tf("Databases: {0} items · {1} mods · {2} fortunes", DB.ITEMS.length, DB.ITEMS_MODS.length, DB.FORTUNES.length);
+    }
+    if (SAVE_STATE.json) renderAll();
+}
+
 function renderAll() {
     loadCharacterInfo();
     loadAttributes();
@@ -14,10 +23,10 @@ async function boot() {
     initInventoryToolbar();
 
     const statusEl = document.getElementById("db-status");
-    statusEl.textContent = "Loading databases…";
+    statusEl.textContent = t("Loading databases…");
     try {
         await loadDatabases();
-        statusEl.textContent = `Databases: ${DB.ITEMS.length} items · ${DB.ITEMS_MODS.length} mods · ${DB.FORTUNES.length} fortunes`;
+        statusEl.textContent = tf("Databases: {0} items · {1} mods · {2} fortunes", DB.ITEMS.length, DB.ITEMS_MODS.length, DB.FORTUNES.length);
         if (pendingFile) {
             const f = pendingFile;
             pendingFile = null;
@@ -25,8 +34,8 @@ async function boot() {
         }
     } catch (err) {
         console.error(err);
-        statusEl.textContent = "Databases failed to load — refresh the page.";
-        showToast("Error", "Failed to load content/data/*.json. Open the site through a local server or GitHub Pages, not by double-clicking index.html.");
+        statusEl.textContent = t("Databases failed to load — refresh the page.");
+        showToast(t("Error"), t("Failed to load content/data/*.json. Open the site through a local server or GitHub Pages, not by double-clicking index.html."));
     }
 }
 

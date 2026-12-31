@@ -30,10 +30,10 @@ function openPicker({ title, items, showTypeFilter = false, onPick }) {
             });
             pickerTypesEl.appendChild(b);
         };
-        mk("All", "all");
+        mk(t("All"), "all");
         for (const [type, name] of ITEM_TYPE_NAMES.entries()) {
             const icon = iconPathFor({ ItemType: type, ItemName: "" });
-            mk(`<img src="${icon}" alt="${name}" title="${name}">`, type);
+            mk(`<img src="${icon}" alt="${escapeHtml(t(name))}" title="${escapeHtml(t(name))}">`, type);
         }
         pickerTypesEl.querySelector(".type-chip").classList.add("active");
     }
@@ -69,8 +69,8 @@ function renderPickerList() {
         const { title, tier } = getItemTitle(isDbItem ? item : { ItemName: item.Name, ItemModIDs: [] });
         const icon = isDbItem ? iconPathFor(item) : "content/commodity.png";
         const meta = isDbItem
-            ? `${RARITY_NAMES[item.Rarity] ?? ""} · ${ITEM_TYPE_NAMES[item.ItemType] ?? ""}`
-            : (item.Rarity !== undefined ? RARITY_NAMES[item.Rarity] ?? "" : "");
+            ? `${t(RARITY_NAMES[item.Rarity] ?? "")} · ${t(ITEM_TYPE_NAMES[item.ItemType] ?? "")}`
+            : (item.Rarity !== undefined ? t(RARITY_NAMES[item.Rarity] ?? "") : "");
         btn.innerHTML = `
             <img class="item-icon" src="${icon}" alt="">
             <span class="item-title ${isDbItem ? rarityClass(item.Rarity) : rarityClass(item.Rarity)}">${escapeHtml(title)}${tier ? `<span class="tier-mark ${tier}">*</span>` : ""}</span>
@@ -86,13 +86,13 @@ function renderPickerList() {
     if (total > CAP) {
         const note = document.createElement("div");
         note.className = "picker-note";
-        note.textContent = `Showing the first ${CAP} of ${total}. Narrow your search.`;
+        note.textContent = tf("Showing the first {0} of {1}. Narrow your search.", CAP, total);
         pickerListEl.appendChild(note);
     }
     if (!total) {
         const note = document.createElement("div");
         note.className = "picker-note";
-        note.textContent = "Nothing found.";
+        note.textContent = t("Nothing found.");
         pickerListEl.appendChild(note);
     }
 }

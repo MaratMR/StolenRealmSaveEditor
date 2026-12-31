@@ -66,11 +66,11 @@ function renderFortuneSlots(list) {
             box.innerHTML = f
                 ? `<img class="ficon" src="${fortuneIconPath(f.Guid)}" alt="" draggable="false">
                    <span class="fmeta">
-                     <span class="item-title ${db ? rarityClass(db.Rarity) : "rarity-unknown"}">${escapeHtml(db?.Name ?? "Unknown")}</span>
-                     <span class="fslot-level">Lv ${Math.round(Number(f.Level) || 1)}</span>
+                     <span class="item-title ${db ? rarityClass(db.Rarity) : "rarity-unknown"}">${escapeHtml(db?.Name ?? t("Unknown"))}</span>
+                     <span class="fslot-level">${tf("Lv {0}", Math.round(Number(f.Level) || 1))}</span>
                    </span>
-                   <button type="button" class="chip-x" data-action="unequip-fortune" data-slot="${s}" title="Unequip">✕</button>`
-                : `<span class="fslot-empty">Slot ${s + 1} — empty</span>`;
+                   <button type="button" class="chip-x" data-action="unequip-fortune" data-slot="${s}" title="${t("Unequip")}">✕</button>`
+                : `<span class="fslot-empty">${tf("Slot {0} — empty", s + 1)}</span>`;
             container.appendChild(box);
         }
     }
@@ -172,9 +172,9 @@ function renderFortunePool(list) {
         chip.className = "fchip";
         chip.draggable = true;
         chip.dataset.idx = String(idx);
-        chip.title = "Drag onto a slot to equip (click to open the manager)";
+        chip.title = t("Drag onto a slot to equip (click to open the manager)");
         chip.innerHTML = `<img src="${fortuneIconPath(f.Guid)}" alt="" draggable="false">
-            <span class="fchip-name ${db ? rarityClass(db.Rarity) : "rarity-unknown"}">${escapeHtml(db?.Name ?? "Unknown")}</span>`;
+            <span class="fchip-name ${db ? rarityClass(db.Rarity) : "rarity-unknown"}">${escapeHtml(db?.Name ?? t("Unknown"))}</span>`;
         poolEl.appendChild(chip);
     }
 }
@@ -198,7 +198,7 @@ poolEl.addEventListener("click", () => openFortuneModal());
 function renderFortunes() {
     const list = SAVE_STATE.json?.FortuneSaveData ?? [];
     const equippedCount = list.filter(f => f.IsEquipped).length;
-    fortunesCountEl.textContent = `Total: ${list.length} · Equipped: ${equippedCount}/${FORTUNE_SLOTS}`;
+    fortunesCountEl.textContent = tf("Total: {0} · Equipped: {1}/{2}", list.length, equippedCount, FORTUNE_SLOTS);
 
     renderFortuneSlots(list);
     renderFortunePool(list);
@@ -220,9 +220,9 @@ function renderFortunes() {
             <button type="button" class="fortune-head${f.IsEquipped ? " equipped" : ""}" data-action="toggle-open" draggable="true">
                 <img class="ficon" src="${fortuneIconPath(f.Guid)}" alt="" draggable="false">
                 <span class="item-title ${db ? rarityClass(db.Rarity) : "rarity-unknown"}">${escapeHtml(name)}</span>
-                ${f.IsEquipped ? `<span class="fortune-slot-badge">slot ${f.EquippedSlotIndex}</span>` : ""}
+                ${f.IsEquipped ? `<span class="fortune-slot-badge">${tf("slot {0}", f.EquippedSlotIndex)}</span>` : ""}
             </button>
-            <label class="field-label tiny-label">Level
+            <label class="field-label tiny-label">${t("Level")}
                 <span class="stepper">
                     <button type="button" class="dec-btn">−</button>
                     <input type="number" min="1" max="30" step="1" data-field="fortune-level" value="${Math.round(Number(f.Level) || 1)}">
@@ -230,9 +230,9 @@ function renderFortunes() {
                 </span>
             </label>
             <label class="field-label tiny-label check-label">
-                <input type="checkbox" data-field="fortune-equip" ${f.IsEquipped ? "checked" : ""}> Equip
+                <input type="checkbox" data-field="fortune-equip" ${f.IsEquipped ? "checked" : ""}> ${t("Equip")}
             </label>
-            <button type="button" class="game-btn tiny danger" data-action="del-fortune">Delete</button>
+            <button type="button" class="game-btn tiny danger" data-action="del-fortune">${t("Delete")}</button>
             <div class="fortune-desc"${open ? "" : " hidden"}>${db ? gameTextToHtml(db.Description) : ""}</div>`;
         fortunesListEl.appendChild(row);
     }
@@ -264,7 +264,7 @@ fortunesListEl.addEventListener("click", e => {
         const f = SAVE_STATE.json.FortuneSaveData[idx];
         if (!f) return;
         const db = DB.fortuneByGuid.get(f.Guid);
-        if (!confirm(`Delete fortune "${db?.Name ?? f.Guid}"?`)) return;
+        if (!confirm(tf("Delete fortune \"{0}\"?", db?.Name ?? f.Guid))) return;
         SAVE_STATE.json.FortuneSaveData.splice(idx, 1);
         markDirty();
         renderFortunes();
@@ -289,7 +289,7 @@ fortunesListEl.addEventListener("change", e => {
             const slot = freeFortuneSlot();
             if (slot === -1) {
                 e.target.checked = false;
-                showToast("No free slots", "All 4 fortune slots are taken — unequip one of the equipped fortunes first.");
+                showToast(t("No free slots"), t("All 4 fortune slots are taken — unequip one of the equipped fortunes first."));
                 return;
             }
             f.IsEquipped = true;
@@ -307,7 +307,7 @@ fortunesListEl.addEventListener("change", e => {
 addFortuneBtnEl.addEventListener("click", () => {
     const existing = new Set((SAVE_STATE.json?.FortuneSaveData ?? []).map(f => f.Guid));
     openPicker({
-        title: "Add fortune",
+        title: t("Add fortune"),
         items: DB.FORTUNES.filter(f => !existing.has(f.Guid)),
         showTypeFilter: false,
         onPick: guid => {
@@ -321,7 +321,7 @@ addFortuneBtnEl.addEventListener("click", () => {
             markDirty();
             renderFortunes();
             const db = DB.fortuneByGuid.get(guid);
-            showToast("Done", `Added fortune: <b>${escapeHtml(db?.Name ?? guid)}</b>`);
+            showToast(t("Done"), tf("Added fortune: {0}", `<b>${escapeHtml(db?.Name ?? guid)}</b>`));
         },
     });
 });

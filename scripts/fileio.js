@@ -45,17 +45,17 @@ function openSaveText(fileName, text) {
     try {
         parsed = JSON.parse(text);
     } catch {
-        showToast("Error", "The file is not valid JSON.");
+        showToast(t("Error"), t("The file is not valid JSON."));
         return;
     }
 
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-        showToast("Error", "A Character*.json object was expected.");
+        showToast(t("Error"), t("A Character*.json object was expected."));
         return;
     }
     const looksLikeStash = "Items" in parsed && !("CharacterName" in parsed) && Object.keys(parsed).length <= 2;
     if (looksLikeStash) {
-        showToast("Warning", "This looks like <b>ItemStash.json</b>. The editor works with character files: <b>Character0.json … Character5.json</b>.");
+        showToast(t("Warning"), t("This looks like <b>ItemStash.json</b>. The editor works with character files: <b>Character0.json … Character5.json</b>."));
         return;
     }
     if (!Array.isArray(parsed.Items)) parsed.Items = [];
@@ -69,7 +69,7 @@ function openSaveText(fileName, text) {
     document.getElementById("file-name").textContent = fileName;
     document.getElementById("download-btn").classList.remove("dirty");
     if (!/^Character\d+\.json$/i.test(fileName)) {
-        showToast("Warning", `Character files are usually named <b>Character0.json … Character5.json</b>, but this one is "${escapeHtml(fileName)}". The editor will continue — please double-check that this is the right file.`);
+        showToast(t("Warning"), tf("Character files are usually named <b>Character0.json … Character5.json</b>, but this one is \"{0}\". The editor will continue — please double-check that this is the right file.", escapeHtml(fileName)));
     }
 
     document.getElementById("start-screen").hidden = true;
@@ -90,11 +90,11 @@ function downloadSave() {
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
     SAVE_STATE.dirty = false;
     document.getElementById("download-btn").classList.remove("dirty");
-    showToast("Downloaded", `Replace <b>${escapeHtml(SAVE_STATE.fileName)}</b> in the game folder <span class="mono">…\\AppData\\LocalLow\\Burst2Flame Entertainment\\Stolen Realm</span>. Close the game first and keep a copy of the original.`, 8000);
+    showToast(t("Downloaded"), tf("Replace {0} in the game folder {1}. Close the game first and keep a copy of the original.", `<b>${escapeHtml(SAVE_STATE.fileName)}</b>`, `<span class="mono">…\\AppData\\LocalLow\\Burst2Flame Entertainment\\Stolen Realm</span>`), 8000);
 }
 
 function resetToStartScreen() {
-    if (SAVE_STATE.dirty && !confirm("You have unsaved changes. Close the file anyway?")) {
+    if (SAVE_STATE.dirty && !confirm(t("You have unsaved changes. Close the file anyway?"))) {
         return;
     }
     SAVE_STATE.json = null;

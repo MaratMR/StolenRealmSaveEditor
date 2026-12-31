@@ -20,12 +20,13 @@ function uidOf(obj) {
 }
 const expanded = new Set();
 
-function initInventoryToolbar() {
+function rebuildTypeFilters() {
+    typeFiltersEl.innerHTML = "";
     const mkBtn = (label, type, title) => {
         const b = document.createElement("button");
         b.className = "type-chip";
         b.dataset.type = type;
-        b.title = title ?? "";
+        b.title = title ? t(title) : "";
         b.innerHTML = label;
         b.addEventListener("click", () => {
             INV_STATE.type = type;
@@ -36,9 +37,13 @@ function initInventoryToolbar() {
     };
     mkBtn("✕", "all", "All items");
     for (const [type, name] of ITEM_TYPE_NAMES.entries()) {
-        mkBtn(`<img src="${iconPathFor({ ItemType: type, ItemName: "" })}" alt="${name}">`, String(type), name);
+        mkBtn(`<img src="${iconPathFor({ ItemType: type, ItemName: "" })}" alt="${escapeHtml(t(name))}" title="${escapeHtml(t(name))}">`, String(type), name);
     }
-    typeFiltersEl.querySelector(".type-chip").classList.add("active");
+    typeFiltersEl.querySelectorAll(".type-chip").forEach(x => x.classList.toggle("active", x.dataset.type === String(INV_STATE.type)));
+}
+
+function initInventoryToolbar() {
+    rebuildTypeFilters();
 
     invSearchEl.addEventListener("input", () => {
         INV_STATE.search = invSearchEl.value;
@@ -50,7 +55,7 @@ function initInventoryToolbar() {
     });
     addItemBtnEl.addEventListener("click", () => {
         openPicker({
-            title: "Add item to inventory",
+            title: t("Add item to inventory"),
             items: DB.ITEMS,
             showTypeFilter: true,
             onPick: guid => addInventoryItem(guid),
@@ -112,7 +117,7 @@ function renderItemRow(entry, idx, db) {
 
     const isUnknown = db === null;
     const merged = db ? { ...db, ...entry } : null;
-    const { title, tier } = merged ? getItemTitle(merged) : { title: `Unknown (${String(entry.ItemGuid).slice(0, 8)}…)`, tier: null };
+    const { title, tier } = merged ? getItemTitle(merged) : { title: escapeHtml(tf("Unknown ({0}…)", String(entry.ItemGuid).slice(0, 8))), tier: null };
     const icon = iconPathFor(db);
     const stacks = Number(entry.NumStacks) || 1;
     const level = Number(entry.ItemLevel) || 1;
@@ -139,38 +144,38 @@ function buildItemDetail(entry, db, stacks, level) {
     if (db) {
         const statLines = [];
         const push = (label, v) => { if (Number(v)) statLines.push(`<div class="stat-row">${label}: <b>${Number(v)}</b></div>`); };
-        push("Might", db.Might); push("Dexterity", db.Dexterity); push("Intelligence", db.Intelligence);
-        push("Vitality", db.Vitality); push("Reflex", db.Reflex);
-        push("Armor", db.ArmorRatio); push("Shield Armor", db.ArmorRatioShield);
-        push("Magic Armor", db.MagicArmorRatio); push("Magic Armor (shield)", db.MagicArmorRatioShield);
+        push(t("Might"), db.Might); push(t("Dexterity"), db.Dexterity); push(t("Intelligence"), db.Intelligence);
+        push(t("Vitality"), db.Vitality); push(t("Reflex"), db.Reflex);
+        push(t("Armor"), db.ArmorRatio); push(t("Shield Armor"), db.ArmorRatioShield);
+        push(t("Magic Armor"), db.MagicArmorRatio); push(t("Magic Armor (shield)"), db.MagicArmorRatioShield);
 
-        descHtml += `<div class="desc-head ${rarityClass(db.Rarity)}">${RARITY_NAMES[db.Rarity] ?? ""} · ${ITEM_TYPE_NAMES[db.ItemType] ?? ""}</div>`;
+        descHtml += `<div class="desc-head ${rarityClass(db.Rarity)}">${t(RARITY_NAMES[db.Rarity] ?? "")} · ${t(ITEM_TYPE_NAMES[db.ItemType] ?? "")}</div>`;
         if (db.ScaledStats) descHtml += `<div class="desc-scaled">${gameTextToHtml(db.ScaledStats)}</div>`;
         if (statLines.length) descHtml += `<div class="desc-stats">${statLines.join("")}</div>`;
         if (db.OptionalDescription) descHtml += `<div class="desc-optional">${gameTextToHtml(db.OptionalDescription)}</div>`;
     } else {
-        descHtml += `<div class="desc-unknown">⚠ Item with GUID <span class="mono">${escapeHtml(entry.ItemGuid)}</span> was not found in the database. It will be saved unchanged.</div>`;
+        descHtml += `<div class="desc-unknown">${tf("⚠ Item with GUID {0} was not found in the database. It will be saved unchanged.", `<span class="mono">${escapeHtml(entry.ItemGuid)}</span>`)}</div>`;
     }
 
     const modChips = (entry.ItemModIDs ?? []).map(guid => {
         const mod = DB.modByGuid.get(guid);
-        const name = mod ? `${MOD_TYPE_NAMES[mod.ItemModType] ?? "?"}: ${mod.Name}` : `? ${String(guid).slice(0, 8)}`;
+        const name = mod ? `${t(MOD_TYPE_NAMES[mod.ItemModType] ?? "?")}: ${mod.Name}` : `? ${String(guid).slice(0, 8)}`;
         const desc = mod ? `<div class="mod-desc">${gameTextToHtml(mod.Description)}</div>` : "";
-        return `<div class="mod-chip"><span>${escapeHtml(name)}</span>${desc}<button class="chip-x" data-action="del-mod" data-mod="${guid}" title="Remove mod">✕</button></div>`;
+        return `<div class="mod-chip"><span>${escapeHtml(name)}</span>${desc}<button class="chip-x" data-action="del-mod" data-mod="${guid}" title="${t("Remove mod")}">✕</button></div>`;
     }).join("");
 
     const equipable = db && slotForItemType(db.ItemType) !== -1;
     box.innerHTML = `
         <div class="item-desc">${descHtml}</div>
         <div class="editor-fields">
-            <label class="field-label">Stacks
+            <label class="field-label">${t("Stacks")}
                 <span class="stepper">
                     <button type="button" class="dec-btn">−</button>
                     <input type="number" min="1" max="999" step="1" data-field="stacks" value="${stacks}">
                     <button type="button" class="inc-btn">+</button>
                 </span>
             </label>
-            <label class="field-label">Item level
+            <label class="field-label">${t("Item level")}
                 <span class="stepper">
                     <button type="button" class="dec-btn">−</button>
                     <input type="number" min="1" max="50" step="1" data-field="level" value="${level}">
@@ -179,12 +184,12 @@ function buildItemDetail(entry, db, stacks, level) {
             </label>
         </div>
         <div class="editor-mods">
-            <div class="mods-chips">${modChips || '<span class="muted">No mods</span>'}</div>
-            <button type="button" class="game-btn tiny" data-action="add-mod" ${db ? "" : "disabled"}>+ Mod</button>
+            <div class="mods-chips">${modChips || `<span class="muted">${t("No mods")}</span>`}</div>
+            <button type="button" class="game-btn tiny" data-action="add-mod" ${db ? "" : "disabled"}>${t("+ Mod")}</button>
         </div>
         <div class="row-actions">
-            ${equipable ? `<button type="button" class="game-btn" data-action="equip">Equip</button>` : ""}
-            <button type="button" class="game-btn danger" data-action="delete">Delete item</button>
+            ${equipable ? `<button type="button" class="game-btn" data-action="equip">${t("Equip")}</button>` : ""}
+            <button type="button" class="game-btn danger" data-action="delete">${t("Delete item")}</button>
         </div>`;
     return box;
 }
@@ -201,7 +206,7 @@ function addInventoryItem(guid, { equipToSlot = null } = {}) {
     markDirty();
     renderInventory();
     const db = DB.itemByGuid.get(guid);
-    showToast("Done", `Added to inventory: <b>${escapeHtml(db?.ItemName ?? guid)}</b>`);
+    showToast(t("Done"), tf("Added to inventory: {0}", `<b>${escapeHtml(db?.ItemName ?? guid)}</b>`));
     return entry;
 }
 
@@ -246,12 +251,12 @@ inventoryListEl.addEventListener("click", e => {
         case "equip": {
             const db = DB.itemByGuid.get(entry.ItemGuid);
             const slot = db ? slotForItemType(db.ItemType) : -1;
-            if (slot === -1) { showToast("Cannot equip", "This item type cannot be equipped."); break; }
+            if (slot === -1) { showToast(t("Cannot equip"), t("This item type cannot be equipped.")); break; }
             equipEntry(entry, slot);
             break;
         }
         case "delete": {
-            if (!confirm("Delete this item from the save?")) break;
+            if (!confirm(t("Delete this item from the save?"))) break;
             const items = SAVE_STATE.json.Items;
             items.splice(Number(row.dataset.idx), 1);
             markDirty();
@@ -261,14 +266,14 @@ inventoryListEl.addEventListener("click", e => {
         }
         case "add-mod": {
             openPicker({
-                title: "Add mod to item",
+                title: t("Add mod to item"),
                 items: DB.ITEMS_MODS,
                 showTypeFilter: false,
                 onPick: guid => {
                     entry.ItemModIDs ??= [];
                     if (entry.ItemModIDs.includes(guid)) {
                         const m = DB.modByGuid.get(guid);
-                        showToast("Already there", `Mod "${escapeHtml(m?.Name ?? guid)}" is already on this item.`);
+                        showToast(t("Already there"), tf("Mod \"{0}\" is already on this item.", escapeHtml(m?.Name ?? guid)));
                         return;
                     }
                     entry.ItemModIDs.push(guid);
@@ -343,6 +348,6 @@ invScrollEl?.addEventListener("drop", e => {
     dragCtx = null;
     if (entry) {
         unequipEntry(entry);
-        showToast("Unequipped", "Item moved back to inventory.");
+        showToast(t("Unequipped"), t("Item moved back to inventory."));
     }
 });

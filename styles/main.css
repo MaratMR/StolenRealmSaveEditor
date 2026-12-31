@@ -25,7 +25,7 @@
     --scroll-thumb: #6f5b42;
     --scroll-thumb-hover: #cbb396;
 
-    --serif: "Cinzel", Georgia, "Times New Roman", serif;
+    --serif: "Cinzel", "Cormorant", Georgia, "Times New Roman", serif;
     --sans: "Segoe UI", system-ui, sans-serif;
 }
 
@@ -199,6 +199,11 @@ html, body {
 #fortunes-panel .fortune-slots { grid-template-columns: repeat(4, 1fr); }
 
 .game-btn.full-width { width: 100%; margin-top: 10px; }
+
+/* language switch */
+.lang-switch { display: flex; gap: 6px; align-items: center; margin-right: 6px; }
+.lang-btn { opacity: .65; }
+.lang-btn.active { opacity: 1; border-color: var(--gold-hl); color: var(--gold-hl); }
 
 @media (max-width: 1100px) {
     .editor-grid {

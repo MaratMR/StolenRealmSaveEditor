@@ -6,7 +6,7 @@
     <title>Stolen Realm Save Editor</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant:wght@500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles/main.css">
 </head>
 <body>
@@ -14,15 +14,18 @@
 <!-- ========== Start screen ========== -->
 <div id="start-screen" class="center-screen">
     <div class="frame-panel start-panel">
-        <span class="frame-label">Stolen Realm Save Editor</span>
+        <span class="frame-label" data-i18n="Stolen Realm Save Editor">Stolen Realm Save Editor</span>
         <div id="dropzone">
-            <div class="drop-title">Drop your save file here<br>or click to choose</div>
+            <div class="drop-title" data-i18n="Drop your save file here">Drop your save file here</div>
+            <div class="drop-title" data-i18n="or click to choose">or click to choose</div>
             <div class="drop-hint">
-                Character files are located here:<br>
+                <span data-i18n="Character files are located here:">Character files are located here:</span><br>
                 <span class="mono">C:\Users\&lt;user&gt;\AppData\LocalLow\Burst2Flame Entertainment\Stolen Realm\Character0.json … Character5.json</span>
             </div>
-            <div class="drop-capabilities">
+            <div class="drop-capabilities" data-i18n="Editable: name · level · gold · attributes · inventory (add / remove / stacks / level / mods) · equipment · fortunes.">
                 Editable: name · level · gold · attributes · inventory (add / remove / stacks / level / mods) · equipment · fortunes.
+            </div>
+            <div class="drop-capabilities" data-i18n="All other save fields (quests, skills, appearance) are kept unchanged.">
                 All other save fields (quests, skills, appearance) are kept unchanged.
             </div>
             <div id="db-status" class="db-status"></div>
@@ -35,19 +38,20 @@
 <!-- ========== Editor ========== -->
 <div id="editor" hidden>
     <header id="topbar">
-        <input id="character-name" class="name-input" type="text" placeholder="Character name" aria-label="Character name">
+        <input id="character-name" class="name-input" type="text" data-i18n-placeholder="Character name" placeholder="Character name" aria-label="Character name">
         <span id="file-name" class="file-name"></span>
         <div class="topbar-actions">
-            <button id="download-btn" class="game-btn primary">Download save</button>
-            <button id="new-file-btn" class="game-btn">Close file</button>
+            <div id="lang-switch" class="lang-switch"></div>
+            <button id="download-btn" class="game-btn primary" data-i18n="Download save">Download save</button>
+            <button id="new-file-btn" class="game-btn" data-i18n="Close file">Close file</button>
         </div>
     </header>
 
     <div class="editor-grid">
         <section class="frame-panel" id="attributes-panel">
-            <span class="frame-label">Attributes</span>
+            <span class="frame-label" data-i18n="Attributes">Attributes</span>
             <div class="attr-row big">
-                <label for="level">Level</label>
+                <label for="level" data-i18n="Level">Level</label>
                 <span class="stepper">
                     <button type="button" class="dec-btn">−</button>
                     <input id="level" type="number" min="1" max="100" step="1">
@@ -55,7 +59,7 @@
                 </span>
             </div>
             <div class="attr-row big gold-row">
-                <img class="attr-ic" src="content/gold.png" alt="" draggable="false"><label for="gold">Gold</label>
+                <img class="attr-ic" src="content/gold.png" alt="" draggable="false"><label for="gold" data-i18n="Gold">Gold</label>
                 <span class="stepper">
                     <button type="button" class="dec-btn">−</button>
                     <input id="gold" type="number" min="0" max="999999999" step="1">
@@ -64,7 +68,7 @@
             </div>
             <div class="attr-sep"></div>
             <div class="attr-row">
-                <img class="attr-ic" src="content/attr_might.png" alt="" draggable="false"><label for="might">Might</label>
+                <img class="attr-ic" src="content/attr_might.png" alt="" draggable="false"><label for="might" data-i18n="Might">Might</label>
                 <span class="stepper">
                     <button type="button" class="dec-btn">−</button>
                     <input id="might" type="number" min="0" max="999" step="1">
@@ -72,7 +76,7 @@
                 </span>
             </div>
             <div class="attr-row">
-                <img class="attr-ic" src="content/attr_dexterity.png" alt="" draggable="false"><label for="dexterity">Dexterity</label>
+                <img class="attr-ic" src="content/attr_dexterity.png" alt="" draggable="false"><label for="dexterity" data-i18n="Dexterity">Dexterity</label>
                 <span class="stepper">
                     <button type="button" class="dec-btn">−</button>
                     <input id="dexterity" type="number" min="0" max="999" step="1">
@@ -80,7 +84,7 @@
                 </span>
             </div>
             <div class="attr-row">
-                <img class="attr-ic" src="content/attr_vitality.png" alt="" draggable="false"><label for="vitality">Vitality</label>
+                <img class="attr-ic" src="content/attr_vitality.png" alt="" draggable="false"><label for="vitality" data-i18n="Vitality">Vitality</label>
                 <span class="stepper">
                     <button type="button" class="dec-btn">−</button>
                     <input id="vitality" type="number" min="0" max="999" step="1">
@@ -88,7 +92,7 @@
                 </span>
             </div>
             <div class="attr-row">
-                <img class="attr-ic" src="content/attr_intelligence.png" alt="" draggable="false"><label for="intelligence">Intelligence</label>
+                <img class="attr-ic" src="content/attr_intelligence.png" alt="" draggable="false"><label for="intelligence" data-i18n="Intelligence">Intelligence</label>
                 <span class="stepper">
                     <button type="button" class="dec-btn">−</button>
                     <input id="intelligence" type="number" min="0" max="999" step="1">
@@ -96,41 +100,41 @@
                 </span>
             </div>
             <div class="attr-row">
-                <img class="attr-ic" src="content/attr_reflex.png" alt="" draggable="false"><label for="reflex">Reflex</label>
+                <img class="attr-ic" src="content/attr_reflex.png" alt="" draggable="false"><label for="reflex" data-i18n="Reflex">Reflex</label>
                 <span class="stepper">
                     <button type="button" class="dec-btn">−</button>
                     <input id="reflex" type="number" min="0" max="999" step="1">
                     <button type="button" class="inc-btn">+</button>
                 </span>
             </div>
-            <div class="attr-note">Health/Mana/Armor are derived values — the game recalculates them on its own.</div>
+            <div class="attr-note" data-i18n="Health/Mana/Armor are derived values — the game recalculates them on its own.">Health/Mana/Armor are derived values — the game recalculates them on its own.</div>
         </section>
 
         <section class="frame-panel" id="equipped-panel">
-            <span class="frame-label">Equipped</span>
+            <span class="frame-label" data-i18n="Equipped">Equipped</span>
             <div id="equipped-list" class="scroll-area"></div>
         </section>
 
         <section class="frame-panel" id="fortunes-panel">
-            <span class="frame-label">Fortunes</span>
+            <span class="frame-label" data-i18n="Fortunes">Fortunes</span>
             <div id="fortunes-equipped" class="fortune-slots"></div>
-            <div id="fortunes-pool" class="fortune-pool" title="Drag a fortune onto a slot to equip it"></div>
-            <button id="manage-fortunes-btn" class="game-btn full-width" type="button">Manage all fortunes</button>
+            <div id="fortunes-pool" class="fortune-pool" data-i18n-title="Drag a fortune onto a slot to equip it" title="Drag a fortune onto a slot to equip it"></div>
+            <button id="manage-fortunes-btn" class="game-btn full-width" type="button" data-i18n="Manage all fortunes">Manage all fortunes</button>
         </section>
 
         <section class="frame-panel" id="inventory-panel">
-            <span class="frame-label">Inventory</span>
+            <span class="frame-label" data-i18n="Inventory">Inventory</span>
             <div class="inv-toolbar">
                 <div id="type-filters"></div>
                 <div class="inv-tools">
-                    <input id="inv-search" class="search-input" type="search" placeholder="Search…">
+                    <input id="inv-search" class="search-input" type="search" placeholder="Search…" data-i18n-placeholder="Search…">
                     <select id="inv-sort" class="sort-select">
-                        <option value="recent">Recent</option>
-                        <option value="rarity">Rarity</option>
-                        <option value="level">Level</option>
-                        <option value="name">Name</option>
+                        <option value="recent" data-i18n="Recent">Recent</option>
+                        <option value="rarity" data-i18n="Rarity">Rarity</option>
+                        <option value="level" data-i18n="Level">Level</option>
+                        <option value="name" data-i18n="Name">Name</option>
                     </select>
-                    <button id="add-item-btn" class="game-btn primary">+ Item</button>
+                    <button id="add-item-btn" class="game-btn primary" data-i18n="+ Item">+ Item</button>
                     <span id="inv-count" class="inv-count"></span>
                 </div>
             </div>
@@ -148,7 +152,7 @@
             <span class="picker-title"></span>
             <button class="picker-close game-btn tiny" type="button">✕</button>
         </div>
-        <input class="picker-search search-input" type="search" placeholder="Search…">
+        <input class="picker-search search-input" type="search" placeholder="Search…" data-i18n-placeholder="Search…">
         <div class="picker-types"></div>
         <div class="picker-list scroll-area"></div>
     </div>
@@ -158,13 +162,13 @@
 <div id="fortune-modal" class="modal-overlay" hidden>
     <div class="modal-dialog fortune-dialog">
         <div class="picker-header">
-            <span class="picker-title">Fortunes</span>
+            <span class="picker-title" data-i18n="Fortunes">Fortunes</span>
             <button class="picker-close game-btn tiny" type="button">✕</button>
         </div>
         <div id="fortune-modal-slots" class="fortune-slots"></div>
         <div class="fortunes-toolbar">
             <span id="fortunes-count" class="inv-count"></span>
-            <button id="add-fortune-btn" class="game-btn primary">+ Fortune</button>
+            <button id="add-fortune-btn" class="game-btn primary" data-i18n="+ Fortune">+ Fortune</button>
         </div>
         <div id="fortunes-list" class="fortunes-grid scroll-area"></div>
     </div>
@@ -174,7 +178,9 @@
 
 <script src="content/data/database.gen.js"></script>
 <script src="content/data/fortune_icons.js"></script>
+<script src="content/data/l10n.gen.js"></script>
 <script src="scripts/utils.js"></script>
+<script src="scripts/i18n.js"></script>
 <script src="scripts/state.js"></script>
 <script src="scripts/db.js"></script>
 <script src="scripts/toast.js"></script>
