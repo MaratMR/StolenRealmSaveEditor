@@ -6,9 +6,22 @@
 // the switch in the topbar overrides both.
 "use strict";
 
-const SRSE_LANGS = { en: "English", ru: "Русский" };
-
 const SRSE_L10N = window.SRSE_L10N || {};
+
+// native names for the LanguageChoice -> code mapping used by tools/build_l10n.py
+const SRSE_NATIVE = {
+    en: "English", de: "Deutsch", es: "Español", "es-419": "Español (LATAM)", fr: "Français",
+    it: "Italiano", ja: "日本語", ko: "한국어", pl: "Polski", pt: "Português", ru: "Русский",
+    tr: "Türkçe", zh: "中文", "zh-TW": "繁體中文",
+};
+
+// English is always available; other languages appear once content/data/l10n.gen.js
+// provides strings for them (Russian is always listed: scripts/i18n.js has a full fallback).
+const SRSE_LANGS = { en: SRSE_NATIVE.en };
+for (const code of Object.keys(SRSE_L10N)) {
+    if (SRSE_NATIVE[code] && code !== "en") SRSE_LANGS[code] = SRSE_NATIVE[code];
+}
+if (!SRSE_LANGS.ru) SRSE_LANGS.ru = SRSE_NATIVE.ru;
 
 // Editor-only labels with no counterpart in the game UI (game terms are
 // preferred via SRSE_L10N when the dump provides them).
@@ -137,17 +150,26 @@ const SRSE_UI_RU = {
         "⚠ Предмет с GUID {0} не найден в базе. Он будет сохранён без изменений.",
 };
 
+function detectLang() {
+    const nav = (navigator.language || "en").toLowerCase();
+    if (SRSE_LANGS[nav]) return nav;
+    if (nav.startsWith("pt")) return SRSE_LANGS["pt"] ? "pt" : null;
+    if (nav.startsWith("zh")) return SRSE_LANGS[nav.startsWith("zh-tw") || nav.startsWith("zh-hant") ? "zh-TW" : "zh"] ? (SRSE_LANGS["zh-TW"] && (nav.startsWith("zh-tw") || nav.startsWith("zh-hant")) ? "zh-TW" : "zh") : null;
+    const prefix = nav.split("-")[0];
+    return SRSE_LANGS[prefix] ? prefix : null;
+}
+
 let SRSE_LANG = "en";
 try {
     const saved = localStorage.getItem("srse-lang");
     if (saved && SRSE_LANGS[saved]) SRSE_LANG = saved;
-    else if ((navigator.language || "en").toLowerCase().startsWith("ru")) SRSE_LANG = "ru";
+    else SRSE_LANG = detectLang() || "en";
 } catch { /* private mode etc. */ }
 
 function t(key) {
     if (SRSE_LANG === "en" || typeof key !== "string") return key;
     const game = SRSE_L10N[SRSE_LANG];
-    return (game && game[key]) || SRSE_UI_RU[key] || key;
+    return (game && game[key]) || (SRSE_LANG === "ru" && SRSE_UI_RU[key]) || key;
 }
 
 function tf(key, ...vals) {
