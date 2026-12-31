@@ -668,19 +668,23 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .toast-msg { font-size: .86rem; line-height: 1.5; color: var(--text); }
 
 /* ---------- scrollbars ---------- */
-.scroll-area, .picker-list {
+.scroll-area, .picker-list, .fortune-pool, #attributes-panel {
     scrollbar-width: thin;
     scrollbar-color: var(--scroll-thumb) var(--scroll-track);
 }
-.scroll-area::-webkit-scrollbar, .picker-list::-webkit-scrollbar { width: 9px; }
-.scroll-area::-webkit-scrollbar-track, .picker-list::-webkit-scrollbar-track {
+.scroll-area::-webkit-scrollbar, .picker-list::-webkit-scrollbar,
+.fortune-pool::-webkit-scrollbar, #attributes-panel::-webkit-scrollbar { width: 9px; }
+.scroll-area::-webkit-scrollbar-track, .picker-list::-webkit-scrollbar-track,
+.fortune-pool::-webkit-scrollbar-track, #attributes-panel::-webkit-scrollbar-track {
     background: var(--scroll-track);
     border-radius: 999px;
 }
-.scroll-area::-webkit-scrollbar-thumb, .picker-list::-webkit-scrollbar-thumb {
+.scroll-area::-webkit-scrollbar-thumb, .picker-list::-webkit-scrollbar-thumb,
+.fortune-pool::-webkit-scrollbar-thumb, #attributes-panel::-webkit-scrollbar-thumb {
     background: var(--scroll-thumb);
     border-radius: 999px;
 }
-.scroll-area::-webkit-scrollbar-thumb:hover, .picker-list::-webkit-scrollbar-thumb:hover {
+.scroll-area::-webkit-scrollbar-thumb:hover, .picker-list::-webkit-scrollbar-thumb:hover,
+.fortune-pool::-webkit-scrollbar-thumb:hover, #attributes-panel::-webkit-scrollbar-thumb:hover {
     background: var(--scroll-thumb-hover);
 }
